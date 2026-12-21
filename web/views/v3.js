@@ -33,6 +33,7 @@ export default {
           h('div', { class: 'row-flow' },
             h('button', { type: 'button', 'data-action': 'drill', 'data-direction': 'down', 'aria-label': '进入下一层级' }, '进入下一层'),
             h('button', { type: 'button', 'data-action': 'drill', 'data-direction': 'up', 'aria-label': '返回上一层级' }, '返回上级'),
+            h('button', { type: 'button', 'data-action': 'flow', 'data-flow': 'levelResults' }, '按当前层级查询结果'),
             h('a', { href: '#v1' }, '返回 V1 总览看板')),
           h('ul', {}, ...LEVELS.map((level) => h('li', {},
             `${level}${level === s.level ? '（当前层）' : ''}：口径 ${measure}，区间 ${formatInterval(interval, measure, version)}`))),

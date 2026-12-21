@@ -3,7 +3,7 @@
 import { h } from '../ui/dom.js';
 import { formField } from '../ui/forms.js';
 import { chartWithEquivalent } from '../ui/charts.js';
-import { PLACEHOLDER } from '../contract/normalize.js';
+import { PLACEHOLDER, normalizeMeasureType } from '../contract/normalize.js';
 import { viewSection, resultKit, panel } from './section.js';
 
 const RECORD_COLUMNS = [
@@ -21,7 +21,7 @@ export default {
     const version = ctx.result?.version.present ? ctx.result.version.display : '版本未配置';
     const params = ctx.session.queryParams();
     const paramsText = [
-      `口径=${params.measure_type ?? PLACEHOLDER}`, `层级=${params.level}`,
+      `口径=${params.measure_type ? normalizeMeasureType(params.measure_type).label : PLACEHOLDER}`, `层级=${params.level}`,
       `区域=${params.region_level}`, `周期=${params.period ?? PLACEHOLDER}`,
       `版本=${params.version ?? PLACEHOLDER}`, `情景=${params.scenario ?? PLACEHOLDER}`,
     ].join(' / ');

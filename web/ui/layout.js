@@ -16,7 +16,7 @@ export function navigation(items, { active = 'v1', folded = false } = {}) {
 
 /** 内容驱动的流动容器；窄视口由 CSS 自动降级为纵向，不移除内容。 */
 export function flowContainer(children, { label = '看板内容区' } = {}) {
-  return h('div', { class: 'grid-flow', 'aria-label': label }, ...children);
+  return h('div', { class: 'grid-flow', role: 'group', 'aria-label': label }, ...children);
 }
 
 /** 折叠导航控制器：只切 data-folded 与 aria-expanded，不移除任何入口。 */

@@ -53,11 +53,13 @@ export function parameterForm(session, { error = null, configs = {} } = {}) {
         name: 'level', label: '车型层级', required: true,
         description: '集团 → 品牌 → 车系 → 车型款',
         options: LEVELS.map((v) => ({ value: v, label: v })), value: s.level,
+        error: error?.level,
       }),
       formField({
         name: 'region_level', label: '区域层级',
         description: '全国 → 大区 → 省 → 城市',
         options: REGION_LEVELS.map((v) => ({ value: v, label: v })), value: s.regionLevel,
+        error: error?.region_level,
       }),
       formField({
         name: 'period', label: '预测周期（月）', required: true,

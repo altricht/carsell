@@ -10,13 +10,18 @@ export { TASK_STATES, VERSION_STATES, SCENARIO_STATES, ALERT_STATES, BATCH_STATE
 
 const failed = (error, extra = {}) => ({ ok: false, data: null, error: normalizeError(error), ...extra });
 
-/** F-A 参数校验：缺失即校验错误，不填猜测默认值。 */
+/** F-A 参数校验：缺失即校验错误，不填猜测默认值；同时返回结构化字段名用于错误关联。 */
+const PARAMETER_FIELDS = Object.freeze([
+  ['measure_type', '口径'], ['level', '层级'], ['period', '周期'],
+]);
+
 export function validateForecastParams(params = {}) {
-  const missing = [];
-  if (!params.measure_type) missing.push('口径');
-  if (!params.level) missing.push('层级');
-  if (!params.period) missing.push('周期');
-  return { ok: missing.length === 0, missing, category: ERROR_CATEGORIES.VALIDATION_ERROR };
+  const missingFields = PARAMETER_FIELDS.filter(([field]) => !params[field]).map(([field]) => field);
+  const missing = missingFields.map((field) => PARAMETER_FIELDS.find(([f]) => f === field)[1]);
+  return {
+    ok: missing.length === 0, missing, missingFields,
+    category: ERROR_CATEGORIES.VALIDATION_ERROR,
+  };
 }
 
 export function createFlows({ client, session }) {
@@ -52,8 +57,9 @@ export function createFlows({ client, session }) {
   /** 结果查询：任务未成功时不返回任何数值（FHB-5）。 */
   async function loadResults(action = 'results.query') {
     const task = session.get().task;
-    if (task && task.state !== '成功' && task.state !== '未知') {
-      return { ok: false, data: null, error: null, notice: `任务状态为「${task.state}」，不展示部分结果`, retryable: task.retryable };
+    /* 未知状态一律显式，不假定成功（3.9、FHB-5）。 */
+    if (task && task.state !== '成功') {
+      return { ok: false, data: null, error: null, notice: `任务状态为「${task.state}」，未确认成功，不展示部分结果`, retryable: task.retryable || task.state === '未知' };
     }
     const params = session.queryParams();
     const response = await client.request(action, params);
@@ -78,14 +84,23 @@ export function createFlows({ client, session }) {
       if (response.notice) return { ok: false, data: null, error: null, notice: response.notice, auditHint: true };
       return failed(response.error, { auditHint: true });
     }
-    return { ok: true, data: response.data, notice: '操作已提交，结果与留痕提示可感知；审计留痕由后端承接', auditHint: true, source: response.source };
+    const simulated = response.source === 'demo-fixture';
+    return {
+      ok: true, data: response.data, simulated, source: response.source,
+      /* 演示夹具的应答不得伪装成真实提交或真实留痕（DR-7、FO-9/DO-6）。 */
+      notice: simulated
+        ? '演示夹具已应答（未真实提交）：不产生真实留痕，审计留痕由后端承接'
+        : '操作已提交，结果与留痕提示可感知；审计留痕由后端承接',
+      auditHint: true,
+    };
   }
 
   /** 只读查询触点（质量报告、订阅配置、回测报告、审计）：同样只经 L0 契约适配层。 */
-  async function query(action) {
-    const response = await client.request(action, session.queryParams());
+  async function query(action, extraParams = {}) {
+    const params = { ...session.queryParams(), ...extraParams };
+    const response = await client.request(action, params);
     return {
-      ok: response.ok, data: response.data, notice: response.notice, params: session.queryParams(),
+      ok: response.ok, data: response.data, notice: response.notice, params,
       error: response.error ? normalizeError(response.error) : null,
     };
   }

@@ -12,7 +12,7 @@ const VERSION_COLUMNS = [
 
 export default {
   id: 'v6', title: '版本管理', isResultView: true,
-  contractActions: ['results.versions', 'results.version-diff', 'version.freeze', 'version.compare', 'version.rollback', 'version.replay'],
+  contractActions: ['results.versions', 'results.version-diff', 'results.backtest-report', 'version.freeze', 'version.compare', 'version.rollback', 'version.replay'],
   states: [...VERSION_STATES],
   build(ctx) {
     const v = ctx.result?.version;
@@ -40,6 +40,10 @@ export default {
           summary: '版本列表含四版本信息、操作人与时间；差异有等价文本/表格替代',
           columns: VERSION_COLUMNS, rows, measure, interval, version,
         }),
+        h('div', { class: 'row-flow' },
+          h('button', { type: 'button', 'data-action': 'flow', 'data-flow': 'versionsQuery' }, '查询四版本信息'),
+          h('button', { type: 'button', 'data-action': 'flow', 'data-flow': 'versionDiff' }, '查看版本差异'),
+          h('button', { type: 'button', 'data-action': 'flow', 'data-flow': 'backtestReport' }, '查看回测报告')),
         panel('版本操作（均为显式确认）', [
           h('div', { class: 'row-flow' },
             ...[

@@ -35,6 +35,7 @@ export function fourElements(resultLike = null) {
   },
     h('h3', {}, '预测四要素'),
     h('p', { class: 'notice-forecast-not-target' }, FORECAST_NOT_TARGET),
+    h('p', { class: 'hint' }, '缩写说明：P10/P50/P90 为预测区间分位数标记，与点预测、口径和版本标识一并呈现；分位数取值以契约响应为准，未回填时占位。'),
     h('dl', {}, items),
     result.complete ? null
       : h('p', { class: 'status-notice', role: 'note' },

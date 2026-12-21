@@ -6,7 +6,8 @@
  */
 
 :root {
-  color-scheme: light dark;
+  /* 明确单一配色方案：UA 控件与页面变量同色系，避免深色偏好下边界/焦点指示不一致（FO-1 未关闭，不判定量化指标）。 */
+  color-scheme: light;
   --ink: #1b2430;
   --paper: #ffffff;
   --edge: #46536a;

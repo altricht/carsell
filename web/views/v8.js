@@ -14,7 +14,7 @@ const AUDIT_COLUMNS = [
 
 export default {
   id: 'v8', title: '管理配置 / 审计', isResultView: false,
-  contractActions: ['master.config', 'results.audit', 'results.quality-report', 'quality.exemption'],
+  contractActions: ['master.config', 'results.audit', 'results.quality-report', 'quality.exemption', 'quality.exemption.revoke'],
   states: [...CONFIG_STATES, ...BATCH_STATES],
   build(ctx) {
     const configs = ctx.configs || {};
@@ -39,15 +39,18 @@ export default {
         panel('口径换算规则与权限', [
           h('button', { type: 'button', disabled: true, 'data-fill-status': 'unfilled', 'aria-label': '启用口径换算规则（未双签，不可启用）' }, '启用口径换算规则（未双签不可启用）'),
           h('p', { class: 'hint' }, '换算系数不内置；口径字典双签与生效区间由主数据契约提供。越权操作明确拒绝，不渲染越权数据（后端鉴权为准）。'),
-          statusPanel({ kind: 'permission-denied' }),
+          /* 规则说明为普通静态文本；真实拒绝事件由统一状态面板按错误类别呈现。 */
+          h('p', { class: 'hint' }, '规则说明：权限不足时菜单/数据不可见或明确拒绝，以后端鉴权为准。'),
         ]),
         panel('数据接入质量门禁', [
           h('p', { class: 'hint' }, `数据批次状态语义：${BATCH_STATES.join(' → ')}；脏数据不展示为有效预测。`),
           h('div', { class: 'row-flow' },
             h('button', { type: 'button', 'data-action': 'flow', 'data-flow': 'qualityReport' }, '查看质量报告'),
+            h('button', { type: 'button', 'data-action': 'flow', 'data-flow': 'masterConfig' }, '查询配置来源与回填状态'),
+            h('button', { type: 'button', 'data-action': 'flow', 'data-flow': 'auditQuery' }, '查询审计日志'),
             confirmButton({ label: '豁免登记（需鉴权、限期、留痕）', action: 'quality.exemption', title: '质量豁免登记' }),
-            confirmButton({ label: '撤销豁免', action: 'quality.exemption', title: '撤销质量豁免' })),
-          statusPanel({ kind: 'quality-blocked' }),
+            confirmButton({ label: '撤销豁免', action: 'quality.exemption.revoke', title: '撤销质量豁免' })),
+          h('p', { class: 'hint' }, '规则说明：数据质量门禁受阻时脏数据不展示为有效预测；有效豁免另行标注。'),
         ]),
         chartWithEquivalent({
           id: 'v8-audit', title: '写操作与数据变更审计日志', pattern: '审计表格',

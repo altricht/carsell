@@ -31,6 +31,8 @@ export default {
       children: [
         parameterForm(ctx.session, { configs: ctx.configs || {} }),
         ...resultKit(ctx),
+        h('div', { class: 'row-flow' },
+          h('button', { type: 'button', 'data-action': 'flow', 'data-flow': 'masterQuery' }, '查询主数据与口径字典')),
         flowContainer([
           chartWithEquivalent({
             id: 'v1-band', title: '总量与 P10–P90 区间带', pattern: '区间带',

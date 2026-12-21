@@ -24,14 +24,15 @@ test('缺失/未知一律标为未回填，不产生猜测默认值', () => {
 });
 
 test('配置项三元组：未回填时值为 null、显示占位、数值判定关闭', () => {
-  for (const raw of [null, {}, { value: 0.8 }, { value: 0.8, source: 'S7' }, { value: PLACEHOLDER, source: 'S7', status: 'filled' }]) {
-    const c = normalizeConfig(raw, '告警阈值');
+  /* 仅测归一化结构；以下均为无业务含义的占位，不表示任何已回填阈值或来源（FO-15 仍待确认）。 */
+  for (const raw of [null, {}, { value: '值占位' }, { value: '值占位', source: '来源占位' }, { value: PLACEHOLDER, source: '来源占位', status: 'filled' }]) {
+    const c = normalizeConfig(raw, '配置项结构占位');
     assert.equal(c.value, null);
     assert.equal(c.status, 'unfilled');
     assert.equal(c.display, PLACEHOLDER);
     assert.equal(c.judgementEnabled, false);
   }
-  const filled = normalizeConfig({ value: 0.8, source: 'S7 回填记录', status: 'filled' }, '告警阈值');
+  const filled = normalizeConfig({ value: '值占位', source: '来源占位回填记录', status: 'filled' }, '配置项结构占位');
   assert.equal(filled.status, 'filled');
   assert.equal(filled.judgementEnabled, true);
 });

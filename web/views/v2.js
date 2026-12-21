@@ -35,8 +35,8 @@ export default {
           h('dl', {},
             h('div', {}, h('dt', {}, '任务 ID'), h('dd', { 'data-fill-status': task?.id ? 'filled' : 'unfilled' }, task?.id || PLACEHOLDER)),
             h('div', {}, h('dt', {}, '任务状态'), h('dd', { 'aria-live': 'polite' }, task?.state ?? '未发起')),
-            h('div', {}, h('dt', {}, '状态机语义'), h('dd', {}, TASK_STATES.join(' → '))),
-          h('p', { class: 'hint' }, '同一入参重复提交以任务 ID 复用状态；刷新形态（轮询/推送）待 DO-2/DO-3 关闭。')),
+            h('div', {}, h('dt', {}, '状态机语义'), h('dd', {}, TASK_STATES.join(' → ')))),
+          h('p', { class: 'hint' }, '同一入参重复提交以任务 ID 复用状态；刷新形态（轮询/推送）待 DO-2/DO-3 关闭。'),
         ]),
         task?.state === '失败' || task?.state === '失败告警'
           ? statusPanel({ kind: 'task-failed', retryable: true, detail: task.reason || undefined })

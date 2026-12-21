@@ -33,6 +33,8 @@ export default {
             formField({ name: 'region', label: '区域筛选', description: '区域隔离；可键盘操作且标签随布局保留', options: [], value: null }),
             h('p', { 'aria-label': `告警阈值配置：${config?.display ?? PLACEHOLDER}`, class: 'hint' },
               `告警阈值：${config?.display ?? PLACEHOLDER}；来源：${config?.source ?? PLACEHOLDER}；回填状态：${config?.status === 'filled' ? '已回填' : '未回填'}`)),
+          h('div', { class: 'row-flow' },
+            h('button', { type: 'button', 'data-action': 'flow', 'data-flow': 'deviationResults' }, '查询偏差与归因')),
           !judgementEnabled ? statusPanel({ kind: 'judgement-disabled' }) : null,
         ]),
         panel('告警记录与操作', [

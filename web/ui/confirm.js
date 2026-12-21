@@ -57,8 +57,10 @@ export function createConfirmController({ root, onConfirm, onClose, announce }) 
 
   dialog.querySelector('[data-confirm="no"]')?.addEventListener('click', () => close('cancel'));
   dialog.querySelector('[data-confirm="yes"]')?.addEventListener('click', async () => {
-    if (onConfirm) await onConfirm(dialog.getAttribute('data-confirm-action'));
+    /* 先关闭并归还焦点，再执行可能的重绘；重绘后由 bootstrap 按稳定标识归还到等价控件。 */
+    const action = dialog.getAttribute('data-confirm-action');
     close('confirm');
+    if (onConfirm) await onConfirm(action);
   });
 
   return { open, close, get dialog() { return dialog; } };

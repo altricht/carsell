@@ -44,7 +44,7 @@ export default {
               description: `情景假设：${p.label}（数值待契约/调研回填，不填猜测值）`,
               disabled: true,
             }))),
-          formField({ name: 'scenario_name', label: '情景名称', control: 'input', required: true, description: '命名保存后可对比，需 ≥2 个情景' }),
+          formField({ name: 'scenario_name', label: '情景名称', control: 'input', required: true, description: '命名保存后可对比，需 ≥2 个情景', error: ctx.error?.scenario_name }),
           h('div', { class: 'row-flow' },
             h('button', { type: 'button', 'data-action': 'flow', 'data-flow': 'saveScenario' }, '命名保存情景'),
             h('button', { type: 'button', 'data-action': 'confirm-write', 'data-contract-action': 'scenario.delete', 'data-confirm-title': '删除情景' }, '删除情景（需确认）')),

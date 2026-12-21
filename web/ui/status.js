@@ -27,9 +27,11 @@ const TEXT = Object.freeze({
   info: '状态提示',
 });
 
+/* 只有真实错误类别到达时才使用断言式播报；默认「契约未配置」是常驻说明，
+ * 不应在每次重绘时与统一播报区（role=status）重复触发 alert（6.3、A11Y-6）。 */
 const ERROR_KINDS = new Set([
   'error', 'error-validation', 'measure-conflict', 'permission-denied',
-  'quality-blocked', 'task-failed', 'contract-unavailable',
+  'quality-blocked', 'task-failed',
 ]);
 
 /** 状态面板（静态文本通道）；可被辅助技术按普通文本读取。 */

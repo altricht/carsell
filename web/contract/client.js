@@ -48,6 +48,7 @@ export const SEMANTIC_ACTIONS = Object.freeze({
   'version.rollback': CONTRACT_CATEGORIES.RESULT_QUERY.id,
   'version.replay': CONTRACT_CATEGORIES.RESULT_QUERY.id,
   'quality.exemption': CONTRACT_CATEGORIES.MASTER_DATA.id,
+  'quality.exemption.revoke': CONTRACT_CATEGORIES.MASTER_DATA.id,
   'feature.register': CONTRACT_CATEGORIES.MASTER_DATA.id,
   'model.submit': CONTRACT_CATEGORIES.MASTER_DATA.id,
   'model.approve': CONTRACT_CATEGORIES.MASTER_DATA.id,
