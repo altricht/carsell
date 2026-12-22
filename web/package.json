@@ -1,0 +1,10 @@
+{
+  "name": "carsell-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "carsell 前端预测看板：无框架依赖的静态载体（FD-A2 可选最小起步建议），不含构建管线",
+  "scripts": {
+    "test": "node --test checks/*.test.js"
+  }
+}

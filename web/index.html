@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>汽车销量预测系统 · 预测看板</title>
+  <link rel="stylesheet" href="./styles/base.css">
+</head>
+<body>
+  <a class="skip-link" href="#app-main">跳到主要内容</a>
+  <header class="app-header">
+    <h1>汽车销量预测系统 · 预测看板</h1>
+    <p class="app-subtitle">前端预测看板（carsell）；仅通过 DRD 9 契约取数，不直连数据底座存储</p>
+    <button type="button" id="nav-toggle" aria-controls="app-nav" aria-expanded="true">折叠导航</button>
+  </header>
+  <nav id="app-nav" class="app-nav" aria-label="看板视图导航" data-folded="false"></nav>
+  <div id="source-banner" class="source-banner" role="note"></div>
+  <div id="status-live" class="status-live" role="status" aria-live="polite" aria-atomic="true"></div>
+  <main id="app-main" class="app-main" tabindex="-1"></main>
+  <div id="confirm-root"></div>
+  <footer class="app-footer">
+    <p>预测 ≠ 目标：所有结果类视图同时展示点预测与 P10/P50/P90 区间、假设说明与版本标识；未回填项为占位/禁用态。</p>
+    <noscript><p>本看板需要启用 JavaScript 才能按 DRD 9 契约取数与切换视图。</p></noscript>
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
