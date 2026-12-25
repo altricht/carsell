@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>销量预测系统 Web</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header role="banner" class="app-header">
+    <p class="brand">销量预测系统 Web <span class="brand-sub">（前端最小实现 · 界面机制演示）</span></p>
+    <section id="context-bar" class="context-bar" aria-label="数值语境条（常驻，响应式布局下不隐藏）">
+      <div id="context-values" class="context-values"></div>
+    </section>
+    <nav id="main-nav" aria-label="主导航">
+      <ul id="nav-list" class="nav-list"></ul>
+    </nav>
+  </header>
+
+  <section class="filter-region" aria-label="全局筛选器区域">
+    <div id="filter-host"></div>
+    <div class="demo-switch">
+      <label for="demo-status">演示状态检查（非生产配置，用于机制性检查）</label>
+      <select id="demo-status" aria-describedby="demo-switch-note"></select>
+      <span id="demo-switch-note" class="notice">状态切换可被辅助技术播报；目标等级/浏览器断点清单待 FE-O-2/FE-O-1 关闭。</span>
+    </div>
+  </section>
+
+  <main id="main" tabindex="-1">
+    <h1 id="page-title">登录</h1>
+    <div id="page-view"></div>
+  </main>
+
+  <div id="live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <footer role="contentinfo" class="app-footer">
+    <p>界面只做机制性实现：阈值、容差、换算系数、权限矩阵、字段级契约与可访问性目标等级均未回填，页面呈「未提供-待回填」态，不判定达标、一致、超标或等级符合。</p>
+    <p>预测 ≠ 目标；V1.0 只读消费下游，不回写业务系统。</p>
+  </footer>
+
+  <aside id="export-panel" class="dialog" role="dialog" aria-modal="true" aria-labelledby="export-title" hidden>
+    <div id="export-content"></div>
+  </aside>
+  <aside id="drawer" class="dialog drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div id="drawer-content"></div>
+  </aside>
+  <aside id="assumptions-panel" class="dialog" role="dialog" aria-modal="true" aria-labelledby="assumptions-title" hidden>
+    <div id="assumptions-content"></div>
+  </aside>
+
+  <noscript><p class="notice">本应用需要启用 JavaScript 才能呈现页面与交互机制。</p></noscript>
+</body>
+</html>

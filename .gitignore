@@ -8,6 +8,9 @@ venv/
 htmlcov/
 build/
 dist/
+# 前端应用（web/）依赖与构建产物（FDR-14）
+web/node_modules/
+web/dist/
 .env
 *.log
 .DS_Store
