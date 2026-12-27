@@ -1,0 +1,14 @@
+{
+  "name": "carsell-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "汽车销量预测系统 · 展示层（零运行时依赖的静态前端）",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
