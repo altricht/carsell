@@ -1,116 +1,89 @@
-/* M-05 流程编排：F-A~F-F 的契约动作与 4.10 状态语义（3.5）。
- * 幂等由后端任务 ID 承接；失败不产生部分结果；不实现模型/特征/接入调度/存储逻辑。
+/* 单页「报告」流程编排（FD-M-5、FD-IF-5、FD-S-4/S-6）。
+ * 唯一的 client.request 出口仍只在本文件；报告能力以查询参数的「语义角色」表达，
+ * 不新增物理端点、字段、错误码或语义动作（FD-IF-1、O-8/FO-4 待确认）。
+ * 失败/未配置一律不产生半成品数值，也不伪造销量或预测值。
  */
 
-import { normalizeTask, normalizeResult, checkMeasureConsistency } from '../contract/normalize.js';
+import {
+  normalizeReport, normalizeManufacturers, normalizeForecastSeries, selectionInReport,
+} from '../contract/normalize.js';
 import { normalizeError, ERROR_CATEGORIES } from '../contract/errors.js';
 
-export { TASK_STATES, VERSION_STATES, SCENARIO_STATES, ALERT_STATES, BATCH_STATES, MODEL_STATES, CONFIG_STATES }
-  from '../contract/normalize.js';
+/** 三个报告语义角色，均由已登记的 results.query / master.query 承载。 */
+export const REPORT_ROLES = Object.freeze({
+  MASTER: 'report.master',
+  OVERVIEW: 'report.overview',
+  FORECAST: 'report.forecast',
+});
 
 const failed = (error, extra = {}) => ({ ok: false, data: null, error: normalizeError(error), ...extra });
 
-/** F-A 参数校验：缺失即校验错误，不填猜测默认值；同时返回结构化字段名用于错误关联。 */
-const PARAMETER_FIELDS = Object.freeze([
-  ['measure_type', '口径'], ['level', '层级'], ['period', '周期'],
-]);
-
-export function validateForecastParams(params = {}) {
-  const missingFields = PARAMETER_FIELDS.filter(([field]) => !params[field]).map(([field]) => field);
-  const missing = missingFields.map((field) => PARAMETER_FIELDS.find(([f]) => f === field)[1]);
-  return {
-    ok: missing.length === 0, missing, missingFields,
-    category: ERROR_CATEGORIES.VALIDATION_ERROR,
-  };
-}
-
 export function createFlows({ client, session }) {
-  /** F-A：发起 → 任务 ID → 状态刷新 → 成功后才查询结果。 */
-  async function startForecast(params = {}) {
-    const check = validateForecastParams(params);
-    if (!check.ok) {
-      return failed({ category: check.category, detail: `缺少必填项：${check.missing.join('、')}` });
-    }
-    const started = await client.request('forecast.start', params);
-    if (!started.ok) {
-      if (started.notice) return { ok: false, data: null, error: null, notice: started.notice, source: started.source };
-      return failed(started.error);
-    }
-    const task = normalizeTask(started.data);
-    session.set({ task });
-    return { ok: true, task, notice: '预测任务已发起，任务 ID 与状态可见', source: started.source };
-  }
+  const paramsFor = (role, extra = {}) => ({ ...session.queryParams(), role, ...extra });
 
-  /** 刷新动作抽象，不固定轮询间隔或推送通道（FD-O3）。 */
-  async function refreshTask(taskId = session.get().task?.id ?? null) {
-    if (!taskId) return failed({ category: ERROR_CATEGORIES.VALIDATION_ERROR, detail: '尚无任务 ID' });
-    const response = await client.request('task.refresh', { task_id: taskId });
-    if (!response.ok) {
-      if (response.notice) return { ok: false, data: null, error: null, notice: response.notice };
-      return failed(response.error);
-    }
-    const task = normalizeTask(response.data);
-    session.set({ task });
-    return { ok: true, task, notice: `任务状态：${task.state}`, retryable: task.retryable };
-  }
-
-  /** 结果查询：任务未成功时不返回任何数值（FHB-5）。 */
-  async function loadResults(action = 'results.query') {
-    const task = session.get().task;
-    /* 未知状态一律显式，不假定成功（3.9、FHB-5）。 */
-    if (task && task.state !== '成功') {
-      return { ok: false, data: null, error: null, notice: `任务状态为「${task.state}」，未确认成功，不展示部分结果`, retryable: task.retryable || task.state === '未知' };
-    }
-    const params = session.queryParams();
-    const response = await client.request(action, params);
-    if (!response.ok) {
-      if (response.notice) return { ok: false, data: null, error: null, notice: response.notice, params, source: response.source };
-      return failed(response.error, { params });
-    }
-    const items = Array.isArray(response.data?.items) ? response.data.items : (Array.isArray(response.data) ? response.data : []);
-    const consistency = checkMeasureConsistency(items);
-    if (!consistency.ok) {
-      return failed({ category: consistency.conflict ? ERROR_CATEGORIES.MEASURE_CONFLICT : ERROR_CATEGORIES.VALIDATION_ERROR, detail: consistency.message }, { params });
-    }
-    const result = normalizeResult(response.data?.result ?? (items.length ? items[0] : response.data));
-    return { ok: true, result, items, params, source: response.source, notice: result.complete ? null : '四要素未齐备，进入口径/版本未配置态' };
-  }
-
-  /** F-B / F-D / F-C / F-E / F-F 的语义写动作统一走「显式确认后的单一契约出口」。 */
-  async function performWrite(action, params = {}, { confirmed = false } = {}) {
-    if (!confirmed) return { ok: false, data: null, error: null, notice: '写操作需显式确认（A11Y-11）', needsConfirm: true };
-    const response = await client.request(action, { ...session.queryParams(), ...params });
-    if (!response.ok) {
-      if (response.notice) return { ok: false, data: null, error: null, notice: response.notice, auditHint: true };
-      return failed(response.error, { auditHint: true });
-    }
-    const simulated = response.source === 'demo-fixture';
+  /** 结构出口统一：未配置/失败时返回显式 notice 或归一化错误，不返回业务数值。 */
+  function outcome(response) {
+    if (response.ok) return { ok: true, error: null, notice: null, source: response.source };
     return {
-      ok: true, data: response.data, simulated, source: response.source,
-      /* 演示夹具的应答不得伪装成真实提交或真实留痕（DR-7、FO-9/DO-6）。 */
-      notice: simulated
-        ? '演示夹具已应答（未真实提交）：不产生真实留痕，审计留痕由后端承接'
-        : '操作已提交，结果与留痕提示可感知；审计留痕由后端承接',
-      auditHint: true,
-    };
-  }
-
-  /** 只读查询触点（质量报告、订阅配置、回测报告、审计）：同样只经 L0 契约适配层。 */
-  async function query(action, extraParams = {}) {
-    const params = { ...session.queryParams(), ...extraParams };
-    const response = await client.request(action, params);
-    return {
-      ok: response.ok, data: response.data, notice: response.notice, params,
+      ok: false,
+      source: response.source,
+      notice: response.notice ?? null,
       error: response.error ? normalizeError(response.error) : null,
     };
   }
 
-  /** V7 导出：与页面取数同一组参数，导出结果随附四要素（FHB-6、RESP-8）。 */
-  async function requestExport() {
-    const params = session.queryParams();
-    const response = await client.request('export.request', params);
-    return { params, ok: response.ok, data: response.data, notice: response.notice, error: response.error ? normalizeError(response.error) : null };
+  /** 厂商清单：只来自 master.query 归一化结果；未给时占位/禁用，不杜撰厂商名。 */
+  async function loadMaster() {
+    const response = await client.request('master.query', paramsFor(REPORT_ROLES.MASTER));
+    const result = outcome(response);
+    if (!result.ok) return { ...result, master: normalizeManufacturers(null) };
+    return { ...result, master: normalizeManufacturers(response.data) };
   }
 
-  return { startForecast, refreshTask, loadResults, performWrite, query, requestExport, validateForecastParams };
+  /** 三件展示（概览指标 / 月度趋势 / 车型明细）消费同一归一化输出。 */
+  async function loadReport() {
+    const response = await client.request('results.query', paramsFor(REPORT_ROLES.OVERVIEW));
+    const result = outcome(response);
+    if (!result.ok) return { ...result, report: normalizeReport(null, { source: response.source }) };
+    return {
+      ...result,
+      report: normalizeReport(response.data, {
+        source: response.source,
+        selectedCar: session.get().selectedCar,
+      }),
+    };
+  }
+
+  /** 核心功能：选 1 款车 → 未来 12 个月点预测 + P10–P90 + 月度明细 + 区间带同源。 */
+  async function loadForecast(carId = session.get().selectedCar) {
+    if (!carId) {
+      return {
+        ok: false, source: null, notice: '尚未选择车型：请先在车型明细中选定 1 款车',
+        error: null, forecast: null,
+      };
+    }
+    const response = await client.request('results.query', paramsFor(REPORT_ROLES.FORECAST, { car_id: carId }));
+    const result = outcome(response);
+    if (!result.ok) return { ...result, forecast: null };
+    const forecast = normalizeForecastSeries(response.data?.forecast ?? response.data);
+    return { ...result, forecast };
+  }
+
+  /** 已选车型脱离新筛选结果集时按同一规则清理，不残留旧数值、不生成新数值（FD-S-5）。 */
+  function reconcileSelection(report) {
+    const selected = session.get().selectedCar;
+    if (selected && !selectionInReport(report, selected)) {
+      session.set({ selectedCar: null });
+      return { cleared: true, carId: selected };
+    }
+    return { cleared: false, carId: selected };
+  }
+
+  /** 校验辅助：单选与筛选维度不填猜测默认值。 */
+  function validateSelection(carId) {
+    if (!carId) return failed({ category: ERROR_CATEGORIES.VALIDATION_ERROR, detail: '缺少必填项：已选车型' });
+    return null;
+  }
+
+  return { loadMaster, loadReport, loadForecast, reconcileSelection, validateSelection };
 }

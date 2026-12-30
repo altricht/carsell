@@ -125,3 +125,76 @@ test('请求实现抛错时归一化为可读错误，不产生半成品数值',
   assert.equal(r.data, null);
   assert.equal(r.error.category, 'unknown');
 });
+
+/* --- 单页报告月度序列语义角色（FD-IF-2、FAC-FC-02~06） --- */
+import {
+  CAR_CATEGORIES, FORECAST_MONTHS, normalizeMonthLabels, normalizeForecastSeries,
+  normalizeManufacturers, normalizeTrend, normalizeReport, normalizeCarRow,
+  selectionInReport, formatForecastRow,
+} from '../contract/normalize.js';
+
+test('6 类固定枚举与 12 个月功能范围；月份标签由一处产生且不推断年月', () => {
+  assert.deepEqual(CAR_CATEGORIES.map((c) => c.label), ['乘用车', 'SUV', 'MPV', '双门轿跑', '房车', '越野车']);
+  assert.equal(FORECAST_MONTHS, 12);
+  const empty = normalizeMonthLabels([]);
+  assert.equal(empty.length, 12);
+  assert.ok(empty.every((m) => !m.configured));
+  assert.equal(normalizeMonthLabels(['标签甲'], 1)[0].label, '标签甲');
+  const trend = normalizeTrend({ months: ['历史月标签'], points: [{ value: null }] });
+  assert.deepEqual(trend.months.map((m) => m.label), ['历史月标签']);
+});
+
+test('厂商清单与车型行未知即显式，不杜撰名称或数值', () => {
+  const empty = normalizeManufacturers(null);
+  assert.equal(empty.present, false);
+  assert.match(empty.note, /不杜撰厂商名称/);
+  const given = normalizeManufacturers([{ value: 'm', label: '厂商标识占位' }]);
+  assert.equal(given.present, true);
+  assert.equal(given.options[0].label, '厂商标识占位');
+  const car = normalizeCarRow({ car_id: 'c', name: null, category: 'suv', value: null });
+  assert.equal(car.category.label, 'SUV');
+  assert.equal(car.value, null);
+  assert.equal(car.selectable, true);
+});
+
+test('12 个月预测：点/区间同源、区间不倒置、缺月/多月不静默通过', () => {
+  const raw = {
+    months: Array.from({ length: 12 }, (_, i) => `月份标签 ${i + 1}`),
+    points: Array.from({ length: 12 }, () => ({ point: 60, p10: 40, p50: 60, p90: 90 })),
+    measure_type: 'retail',
+    assumptions: '假设说明占位',
+    version: { data_version: 'd', feature_version: 'f', model_version: 'm', params_snapshot: 'p' },
+  };
+  const series = normalizeForecastSeries(raw);
+  assert.equal(series.months.length, 12);
+  assert.equal(series.inverted, false);
+  assert.equal(series.complete, true);
+  assert.ok(series.months.every((m) => m.ordered && m.point === 60));
+  assert.match(formatForecastRow(series.months[0], normalizeReport(raw)), /口径：零售/);
+  raw.points[3] = { point: 60, p10: 95, p50: 60, p90: 20 };
+  const inverted = normalizeForecastSeries(raw);
+  assert.equal(inverted.inverted, true);
+  assert.equal(inverted.complete, false);
+  assert.ok(inverted.missing.includes('区间上下限倒置'));
+  const partial = normalizeForecastSeries({ ...raw, points: raw.points.slice(0, 3) });
+  assert.equal(partial.months.length, 12);
+  assert.equal(partial.complete, false);
+});
+
+test('单次归一化输出同时承载三件展示与预测区；筛选结果集判定不生成新数值', () => {
+  const payload = {
+    manufacturers: [],
+    cars: [{ car_id: 'c', name: null, category: 'suv', manufacturer: null, value: null }],
+    metrics: [{ key: 'm', label: '指标占位', value: null }],
+    trend: { months: [], points: [] },
+    forecast: { months: [], points: [] },
+  };
+  const report = normalizeReport(payload, { source: 'contract' });
+  assert.equal(report.cars.length, 1);
+  assert.equal(report.metrics.length, 1);
+  assert.equal(report.trend.present, false);
+  assert.equal(report.forecast.months.length, 12);
+  assert.equal(selectionInReport(report, 'c'), true);
+  assert.equal(selectionInReport(report, 'other'), false);
+  assert.equal(report.empty, false);
+});

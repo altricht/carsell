@@ -43,4 +43,22 @@ export function fourElements(resultLike = null) {
   );
 }
 
+/**
+ * A-7/A-8 常驻语义说明（FA11Y-06、FAC-FC-07）：
+ * 「预测 ≠ 目标」、P10/P50/P90 缩写解释、假设说明位置与演示标注说明不随动效/布局关闭消失。
+ */
+export function forecastNotes(forecast = null) {
+  return h('section', { class: 'card forecast-notes', 'aria-label': '预测语义与缩写说明' },
+    h('h3', {}, '预测语义说明'),
+    h('p', { class: 'notice-forecast-not-target' }, FORECAST_NOT_TARGET),
+    h('p', {}, '预测值不是已发生的历史销量，也不是销售目标；预测期与历史/实际期以文案、图例与形状区分。'),
+    h('dl', {},
+      h('div', {}, h('dt', {}, 'P10'), h('dd', {}, '预测区间的下分位数标记；取值以契约响应为准，未回填时占位。')),
+      h('div', {}, h('dt', {}, 'P50'), h('dd', {}, '预测区间的中位分位数标记；与点预测的关系待确认（O-10），不预设等同。')),
+      h('div', {}, h('dt', {}, 'P90'), h('dd', {}, '预测区间的上分位数标记；区间上下限不倒置。')),
+    ),
+    h('p', { class: 'hint' }, `假设说明位置：${forecast?.assumptions || `未提供（${PLACEHOLDER}）`}；精度/阈值相关判定：数值判定未启用（待调研确认项未回填）。`),
+  );
+}
+
 export { FORECAST_NOT_TARGET };

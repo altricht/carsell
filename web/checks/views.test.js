@@ -1,125 +1,122 @@
-/* M-14 / VU-1、VU-3：8 视图装配、语义结构、结果类视图四要素、图表替代、状态反馈。 */
+/* FD-V-1/2：单页报告分区、语义结构、筛选独立性、三件展示、12 个月预测区。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { findAll, textOf } from '../ui/dom.js';
-import { VIEWS, VIEW_IDS, RESULT_VIEW_IDS, viewById } from '../views/index.js';
+import { h, findAll, textOf } from '../ui/dom.js';
+import { buildReport } from '../views/report.js';
 import { createSession } from '../state/session.js';
-import { createContractClient } from '../contract/client.js';
-import { createFlows } from '../state/flows.js';
-import { FORECAST_NOT_TARGET } from '../ui/four-elements.js';
+import {
+  normalizeReport, normalizeManufacturers, normalizeForecastSeries,
+  CAR_CATEGORIES, FORECAST_MONTHS,
+} from '../contract/normalize.js';
 import { DEMO_FIXTURE } from '../fixtures/demo.js';
+import { REPORT_ANCHORS } from '../ui/layout.js';
 
-function context() {
+function context({ selected = null, fixture = false } = {}) {
   const session = createSession();
-  const client = createContractClient({ fixtureMode: true, fixture: DEMO_FIXTURE });
-  const flows = createFlows({ client, session });
+  session.set({ selectedCar: selected });
+  const payload = fixture ? DEMO_FIXTURE.respond('results.query', { role: 'report.overview' }) : null;
+  const report = normalizeReport(payload, { source: fixture ? 'demo-fixture' : 'contract-unavailable' });
+  const forecast = fixture
+    ? normalizeForecastSeries(DEMO_FIXTURE.respond('results.query', { role: 'report.forecast' }).forecast)
+    : null;
   return {
-    session, client, flows, result: null, configs: DEMO_FIXTURE.configs(), error: null,
-    status: { kind: 'contract-unavailable' }, source: client.describeSource(),
+    session, report, forecast,
+    master: normalizeManufacturers(fixture ? DEMO_FIXTURE.respond('master.query') : null),
+    status: { kind: fixture ? 'success' : 'contract-unavailable', message: fixture ? '报告数据已更新' : '契约未配置：仅可走查机制与占位态' },
+    error: null,
+    source: { mode: fixture ? 'demo-fixture' : 'contract-unavailable', label: '来源占位', source: null, version: null },
   };
 }
 
-test('V1–V8 齐备，结果类视图按需求层枚举', () => {
-  assert.deepEqual(VIEW_IDS, ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8']);
-  assert.deepEqual(RESULT_VIEW_IDS, ['v1', 'v2', 'v3', 'v4', 'v6', 'v7']);
-  assert.equal(viewById('v8').title, '管理配置 / 审计');
-  assert.equal(viewById('不存在的视图'), null);
-  for (const v of VIEWS) {
-    assert.ok(v.contractActions.length > 0);
-    assert.ok(v.states.length > 0);
+test('唯一主页面：六个逻辑分区、标题层级不跳级、锚点与分区一致', () => {
+  const tree = buildReport(context());
+  assert.equal(tree.attrs['data-report-page'], 'report');
+  const sections = findAll(tree, (n) => n.attrs['data-report-section']);
+  assert.deepEqual(sections.map((s) => s.attrs.id), REPORT_ANCHORS.map((a) => a.id));
+  const headings = findAll(tree, (n) => n.tag === 'h2');
+  assert.equal(headings.length, sections.length);
+  for (const section of sections) {
+    assert.equal(section.attrs['aria-labelledby'], `${section.attrs.id}-title`);
+    assert.equal(findAll(section, (n) => n.attrs.id === `${section.attrs.id}-title`).length, 1);
   }
+  assert.equal(findAll(tree, (n) => n.attrs['data-view']).length, 0);
+  assert.equal(findAll(tree, (n) => n.tag === 'h1').length, 0, 'h1 由页面载体提供，分区从 h2 起');
 });
 
-test('每视图有语义标题与 aria-labelledby 地标，层级不跳级，id 不重复', () => {
-  for (const v of VIEWS) {
-    const node = v.build(context());
-    assert.equal(node.tag, 'section', v.id);
-    assert.equal(node.attrs['aria-labelledby'], `${v.id}-title`, v.id);
-    const h2 = findAll(node, (n) => n.tag === 'h2');
-    assert.equal(h2.length, 1, `${v.id} 应只有一个 h2`);
-    assert.equal(h2[0].attrs.id, `${v.id}-title`);
-    assert.equal(findAll(node, (n) => n.tag === 'h1').length, 0, `${v.id} 不得出现 h1`);
-    const ids = findAll(node, (n) => n.attrs.id).map((n) => n.attrs.id);
-    assert.equal(new Set(ids).size, ids.length, `${v.id} 出现重复 id`);
-    assert.equal(findAll(node, (n) => n.attrs.class === 'status-panel').length >= 1, true, `${v.id} 应有统一状态面板`);
-  }
+test('筛选区：6 类固定枚举 + 全部/未选择附加状态；厂商为独立控件', () => {
+  const tree = buildReport(context());
+  const category = findAll(tree, (n) => n.attrs.name === 'category' && n.tag === 'select')[0];
+  const manufacturer = findAll(tree, (n) => n.attrs.name === 'manufacturer' && n.tag === 'select')[0];
+  assert.ok(category && manufacturer, '两个独立筛选控件');
+  const options = findAll(category, (n) => n.tag === 'option');
+  assert.equal(options.length, CAR_CATEGORIES.length + 1);
+  assert.equal(options[0].attrs.value, '');
+  assert.deepEqual(options.slice(1).map((o) => o.children[0]), CAR_CATEGORIES.map((c) => c.label));
+  assert.equal(manufacturer.attrs.disabled, true, '厂商清单未回填时占位/禁用');
+  assert.ok(textOf(tree).includes('不杜撰厂商名称'));
+  const clears = findAll(tree, (n) => n.attrs['data-action'] === 'clear-filter');
+  assert.deepEqual(clears.map((b) => b.attrs['data-dimension']), ['category', 'manufacturer']);
+  assert.ok(clears.every((b) => b.attrs['aria-label']));
 });
 
-test('结果类视图常驻四要素与「预测 ≠ 目标」，V5 展示结论时同样保留', () => {
-  for (const v of VIEWS) {
-    const node = v.build(context());
-    const hasFour = findAll(node, (n) => n.attrs['aria-label'] === '预测四要素').length === 1;
-    const text = textOf(node);
-    if (RESULT_VIEW_IDS.includes(v.id) || v.id === 'v5') {
-      assert.equal(hasFour, true, `${v.id} 应常驻四要素`);
-      assert.ok(text.includes(FORECAST_NOT_TARGET), `${v.id} 应常驻提示`);
-    } else {
-      assert.equal(hasFour, false, 'V8 为配置与审计视图');
-    }
-    assert.ok(text.includes('待调研确认'), `${v.id} 未回填项应为占位/禁用态`);
-  }
+test('三件展示齐备且共享同一状态语义，空态不填充伪造数值', () => {
+  const emptyTree = buildReport(context());
+  assert.equal(findAll(emptyTree, (n) => n.attrs.class === 'card metric-card').length, 0);
+  assert.ok(textOf(emptyTree).includes('暂无概览指标'));
+  assert.ok(textOf(emptyTree).includes('当前组合无结果'));
+  const stateNotes = findAll(emptyTree, (n) => n.attrs['data-status-kind']);
+  assert.ok(stateNotes.length >= 6);
+  assert.ok(stateNotes.every((n) => n.attrs['data-status-kind'] === 'contract-unavailable'));
+  const demoTree = buildReport(context({ fixture: true }));
+  assert.equal(findAll(demoTree, (n) => n.attrs.class === 'card metric-card').length, 1);
+  assert.equal(findAll(demoTree, (n) => n.tag === 'table' && n.attrs.class === 'cars-table').length, 1);
+  assert.equal(findAll(demoTree, (n) => n.attrs['data-chart-id'] === 'report-trend-chart').length, 1);
+  assert.ok(findAll(demoTree, (n) => n.attrs['data-status-kind']).every((n) => n.attrs['data-status-kind'] === 'success'));
 });
 
-test('所有图表都有等价文本摘要、数据表与可切换按钮，替代内容含口径/区间/版本', () => {
-  for (const v of VIEWS) {
-    const node = v.build(context());
-    const figures = findAll(node, (n) => n.tag === 'figure');
-    assert.ok(figures.length >= 1, `${v.id} 应有图形呈现`);
-    for (const figure of figures) {
-      const text = textOf(figure);
-      assert.ok(text.includes('文本摘要'), `${v.id} 图形缺文本摘要`);
-      assert.ok(text.includes('口径'), `${v.id} 替代内容缺口径`);
-      assert.ok(text.includes('P10') && text.includes('P50') && text.includes('P90'), `${v.id} 替代内容缺区间`);
-      assert.ok(text.includes('版本'), `${v.id} 替代内容缺版本`);
-      assert.equal(findAll(figure, (n) => n.tag === 'table').length, 1);
-      assert.equal(findAll(figure, (n) => n.attrs['aria-controls']).length, 1);
-      assert.equal(findAll(figure, (n) => n.attrs['aria-hidden'] === 'true').length, 1);
-    }
-  }
+test('预测区：12 个月月度明细、点预测与 P10–P90、区间带同源同标签', () => {
+  const tree = buildReport(context({ fixture: true, selected: 'structure-slot' }));
+  const section = findAll(tree, (n) => n.attrs.id === 'report-forecast')[0];
+  const monthRows = findAll(section, (n) => n.tag === 'tr' && n.attrs['data-month']);
+  assert.equal(monthRows.length, FORECAST_MONTHS);
+  const labels = monthRows.map((r) => r.attrs['data-month']);
+  assert.equal(new Set(labels).size, FORECAST_MONTHS);
+  const band = findAll(section, (n) => n.attrs['data-chart-id'] === 'report-forecast-band')[0];
+  assert.ok(band);
+  const caption = findAll(section, (n) => n.tag === 'caption').map((c) => textOf(c)).join(' ');
+  assert.ok(caption.includes('未来 12 个月月度明细'));
+  assert.ok(textOf(section).includes('预测 ≠ 目标'));
+  assert.ok(textOf(section).includes('P10') && textOf(section).includes('P90'));
+  assert.equal(findAll(section, (n) => n.attrs['data-action'] === 'toggle-table').length, 1);
 });
 
-test('表单标签与控件一一对应，禁用态有文本说明（A11Y-3、FHB-2、RESP-5）', () => {
-  for (const v of VIEWS) {
-    const node = v.build(context());
-    const labels = findAll(node, (n) => n.tag === 'label');
-    const controls = findAll(node, (n) => ['select', 'input', 'textarea'].includes(n.tag));
-    assert.equal(labels.length, controls.length, `${v.id} 标签与控件数量不一致`);
-    for (const label of labels) {
-      assert.ok(controls.some((c) => c.attrs.id === label.attrs.for), `${v.id} 标签 ${label.attrs.for} 无对应控件`);
-    }
-    for (const control of controls) {
-      if (control.attrs['aria-required'] === 'true') assert.equal(control.attrs['aria-required'], 'true');
-      if (control.attrs.disabled === true) {
-        assert.equal(control.attrs['data-fill-status'], 'unfilled');
-      }
-    }
-  }
+test('未选中车型与已选车型的单选入口、取消选择与播报语义', () => {
+  const unselected = buildReport(context());
+  assert.ok(textOf(unselected).includes('未选中车型'));
+  assert.equal(findAll(unselected, (n) => n.attrs['data-action'] === 'select-car').length, 0);
+  const selectedTree = buildReport(context({ fixture: true, selected: 'structure-slot' }));
+  const buttons = findAll(selectedTree, (n) => n.attrs['data-action'] === 'select-car');
+  assert.equal(buttons.length, 1);
+  assert.equal(buttons[0].attrs['aria-pressed'], 'true');
+  assert.equal(buttons[0].attrs['data-car-id'], 'structure-slot');
+  assert.ok(findAll(selectedTree, (n) => n.attrs['data-action'] === 'clear-selection').length >= 1);
 });
 
-test('V5/V8 呈现「数值判定未启用」与配置来源/回填状态；V7 导出同参', () => {
-  const v5 = textOf(viewById('v5').build(context()));
-  assert.ok(v5.includes('数值判定未启用'));
-  assert.ok(v5.includes('归因贡献'));
-  assert.ok(v5.includes('数值判定入口整体关闭'));
-  const v8 = textOf(viewById('v8').build(context()));
-  assert.ok(v8.includes('回填状态'));
-  assert.ok(v8.includes('未双签'));
-  assert.ok(v8.includes('审计'));
-  assert.ok(v8.includes('权限不足'));
-  const v7 = textOf(viewById('v7').build(context()));
-  assert.ok(v7.includes('本次导出参数（与页面同参）'));
-  assert.ok(v7.includes('四要素随附'));
+test('说明区常驻：缩写解释、假设说明位置、来源标注与减少动效说明', () => {
+  const tree = buildReport(context({ fixture: true }));
+  const notes = findAll(tree, (n) => n.attrs.id === 'report-notes')[0];
+  const text = textOf(notes);
+  assert.ok(text.includes('P10') && text.includes('P50') && text.includes('P90'));
+  assert.ok(text.includes('预测 ≠ 目标'));
+  assert.ok(text.includes('假设说明位置'));
+  assert.ok(text.includes('数据性质'));
+  assert.ok(text.includes('减少动效'));
+  assert.ok(textOf(tree).includes('演示/样例结构占位') === false);
 });
 
-test('写操作入口均带显式确认标记，不留前端鉴权规则', () => {
-  for (const v of VIEWS) {
-    const node = v.build(context());
-    const writes = findAll(node, (n) => n.attrs['data-action'] === 'confirm-write');
-    for (const w of writes) {
-      assert.ok(w.attrs['data-contract-action'], `${v.id} 写操作缺语义动作`);
-      assert.ok(textOf(w).includes('确认') || w.attrs['aria-label']?.includes('确认'), `${v.id} 写操作缺确认语义`);
-    }
-    assert.ok(!textOf(node).includes('已达标：'), `${v.id} 不应产生阈值达标结论`);
-  }
+test('h()/findAll()/textOf() 描述符 helper 可用于静态结构检查', () => {
+  const tree = h('div', {}, h('p', {}, '文本'), [h('span', {}, '更多文本'), null]);
+  assert.equal(findAll(tree, (n) => n.tag === 'p').length, 1);
+  assert.equal(textOf(tree), '文本 更多文本');
 });

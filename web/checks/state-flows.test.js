@@ -1,112 +1,118 @@
-/* M-14 / VU-2、VU-3：会话状态、流程编排、任务状态语义与导出同参检查。 */
+/* FD-V-2：报告流程、筛选联动、单选预测、脱离结果集清理、错误/重试语义。
+ * 结果为 Node 内置夹具的机制性观察，不是浏览器/辅助技术/视口走查或 FAC 通过结论。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createSession, PERIODS, LEVELS } from '../state/session.js';
-import { createFlows, validateForecastParams } from '../state/flows.js';
-import { createContractClient } from '../contract/client.js';
+import { createSession } from '../state/session.js';
+import { createContractClient, SEMANTIC_ACTIONS } from '../contract/client.js';
+import { createFlows, REPORT_ROLES } from '../state/flows.js';
 import { DEMO_FIXTURE } from '../fixtures/demo.js';
+import { FORECAST_MONTHS, normalizeReport, selectionInReport } from '../contract/normalize.js';
 
-function rig(extra = {}) {
+function harness({ fixtureMode = true, endpoints = {}, fetchImpl } = {}) {
   const session = createSession();
-  const client = createContractClient({ fixtureMode: true, fixture: DEMO_FIXTURE, ...extra });
+  const client = createContractClient({ fixtureMode, fixture: DEMO_FIXTURE, endpoints, fetchImpl });
   const flows = createFlows({ client, session });
-  return { session, client, flows };
+  const calls = [];
+  const original = client.request.bind(client);
+  client.request = async (action, params) => { calls.push({ action, params }); return original(action, params); };
+  return { session, client, flows, calls };
 }
 
-test('视口/方向变化与导航折叠不重置业务状态（RESP-7、AC-RESP-07）', () => {
-  const s = createSession();
-  s.set({ measureType: 'retail', level: '车系', period: 6, version: 'v-001', scenario: '情景 A', task: { id: 't-1', state: '运行中' } });
-  const before = s.get();
-  s.setViewport('portrait');
-  s.foldNav(true);
-  const after = s.get();
-  assert.equal(after.viewport, 'portrait');
-  assert.equal(after.navFolded, true);
-  for (const key of ['measureType', 'level', 'regionLevel', 'period', 'version', 'scenario', 'task']) {
-    assert.deepEqual(after[key], before[key], `${key} 不应被视口变化重置`);
-  }
-  assert.equal(s.queryParams().measure_type, 'retail');
+test('报告能力只使用已登记语义动作，以查询参数语义角色表达', async () => {
+  const { flows, calls } = harness();
+  await flows.loadMaster();
+  await flows.loadReport();
+  await flows.loadForecast('structure-slot');
+  assert.ok(calls.every((c) => c.action === 'master.query' || c.action === 'results.query'));
+  assert.ok(Object.values(SEMANTIC_ACTIONS).includes('result-query'));
+  assert.equal(calls[0].params.role, REPORT_ROLES.MASTER);
+  assert.equal(calls[1].params.role, REPORT_ROLES.OVERVIEW);
+  assert.equal(calls[2].params.role, REPORT_ROLES.FORECAST);
+  assert.equal(calls[2].params.car_id, 'structure-slot');
 });
 
-test('会话拒绝猜测默认值与非法取值', () => {
-  const s = createSession();
-  s.set({ period: 9, measureType: '未识别口径' });
-  assert.equal(s.get().period, null);
-  assert.equal(s.get().measureType, null);
-  s.set({ period: 12, measureType: 'export' });
-  assert.equal(s.get().period, 12);
-  assert.equal(s.get().measureType, 'export');
-  assert.deepEqual(PERIODS, [1, 3, 6, 12]);
-  assert.deepEqual(LEVELS, ['集团', '品牌', '车系', '车型款']);
+test('筛选维度正交：三种组合分别作为查询参数，不互相覆盖', async () => {
+  const { session, flows, calls } = harness();
+  session.set({ category: 'suv' });
+  await flows.loadReport();
+  session.set({ manufacturer: '厂商标识占位' });
+  await flows.loadReport();
+  session.set({ category: null });
+  await flows.loadReport();
+  const filters = calls.map((c) => c.params).filter((p) => p.role === REPORT_ROLES.OVERVIEW);
+  assert.deepEqual(filters.map((p) => [p.category, p.manufacturer]), [
+    ['suv', null], ['suv', '厂商标识占位'], [null, '厂商标识占位'],
+  ]);
 });
 
-test('参数校验缺失即返回明确校验错误，不发起预测', async () => {
-  assert.equal(validateForecastParams({ measure_type: 'retail', level: '集团', period: 3 }).ok, true);
-  const { session, flows } = rig();
-  const r = await flows.startForecast(session.queryParams());
-  assert.equal(r.ok, false);
-  assert.equal(r.error.category, 'validation-error');
-  assert.match(r.error.detail, /缺少必填项/);
-  assert.equal(session.get().task, null);
+test('契约未配置时显式 notice，且不产生任何业务数值', async () => {
+  const { flows } = harness({ fixtureMode: false });
+  const master = await flows.loadMaster();
+  const report = await flows.loadReport();
+  const forecast = await flows.loadForecast('structure-slot');
+  assert.equal(master.ok, false);
+  assert.match(master.notice, /契约未配置/);
+  assert.equal(report.ok, false);
+  assert.equal(report.report.empty, true);
+  assert.equal(forecast.ok, false);
+  assert.equal(forecast.forecast, null);
+  assert.ok(report.report.metrics.every((m) => m.value === null));
 });
 
-test('F-A 发起与刷新：任务 ID 与状态可见；失败不产生部分结果', async () => {
-  const { session, flows } = rig();
-  const params = { measure_type: 'retail', level: '集团', period: 3 };
-  const started = await flows.startForecast(params);
-  assert.equal(started.ok, true);
-  assert.equal(started.task.id, 'demo-task-id');
-  assert.equal(session.get().task.state, '待执行');
-  const refreshed = await flows.refreshTask();
-  assert.equal(refreshed.ok, true);
-  const blocked = await flows.loadResults();
-  assert.equal(blocked.ok, false);
-  assert.equal(blocked.result, undefined);
-  assert.match(blocked.notice, /不展示部分结果/);
-  // 状态成功后才允许查询，且结果数值仍为占位（夹具不含业务数值）
-  session.set({ task: { id: 'demo-task-id', state: '成功' } });
-  const loaded = await flows.loadResults();
-  assert.equal(loaded.ok, true);
-  assert.equal(loaded.result.point, null);
-  assert.equal(loaded.result.complete, false);
+test('演示夹具下报告三件与 12 个月预测结构齐备，但数值均为 null', async () => {
+  const { flows } = harness();
+  const report = await flows.loadReport();
+  const forecast = await flows.loadForecast('structure-slot');
+  assert.equal(report.ok, true);
+  assert.equal(report.report.cars.length, 1);
+  assert.equal(report.report.metrics.length, 1);
+  assert.equal(report.report.cars[0].value, null);
+  assert.equal(forecast.ok, true);
+  assert.equal(forecast.forecast.months.length, FORECAST_MONTHS);
+  assert.ok(forecast.forecast.months.every((m) => m.point === null && !m.interval.present && m.ordered));
+  assert.equal(forecast.forecast.complete, false);
 });
 
-test('跨口径冲突由归一化层拒绝，不返回数值', async () => {
-  const { session } = rig();
-  session.set({ task: { id: 't', state: '成功' } });
-  const fake = createContractClient({
-    fetchImpl: async () => ({
-      ok: true,
-      json: async () => ({ data: { items: [{ measure_type: 'retail' }, { measure_type: 'export' }] } }),
-    }),
+test('单选校验、改选与脱离结果集按同一规则清理，不残留旧数值', async () => {
+  const { session, flows } = harness();
+  assert.ok(flows.validateSelection(null) !== null);
+  assert.equal(flows.validateSelection('structure-slot'), null);
+  session.set({ selectedCar: 'structure-slot' });
+  const inSet = normalizeReport(DEMO_FIXTURE.respond('results.query', { role: 'report.overview' }));
+  assert.equal(selectionInReport(inSet, 'structure-slot'), true);
+  assert.deepEqual(flows.reconcileSelection(inSet), { cleared: false, carId: 'structure-slot' });
+  const emptySet = normalizeReport(null);
+  assert.deepEqual(flows.reconcileSelection(emptySet), { cleared: true, carId: 'structure-slot' });
+  assert.equal(session.get().selectedCar, null);
+});
+
+test('区间上下限倒置被显式标记，不静默呈现矛盾区间', () => {
+  const inverted = {
+    forecast: {
+      months: ['月份甲'],
+      points: [{ point: 60, p10: 90, p50: 60, p90: 10 }],
+      measure_type: 'retail',
+      version: { data_version: 'd', feature_version: 'f', model_version: 'm', params_snapshot: 'p' },
+      assumptions: '假设说明占位',
+    },
+  };
+  const series = normalizeReport({ forecast: inverted.forecast }).forecast;
+  assert.equal(series.inverted, true);
+  assert.ok(series.missing.includes('区间上下限倒置'));
+  assert.equal(series.complete, false);
+});
+
+test('请求实现抛错归一化为可读错误，不产生半成品预测', async () => {
+  const { flows } = harness({
+    fixtureMode: false,
+    endpoints: { 'result-query': 'https://example.invalid/contract' },
+    fetchImpl: async () => { throw new Error('网络不可用'); },
   });
-  fake.configure('result-query', 'https://example.invalid/result');
-  const flows2 = createFlows({ client: fake, session });
-  const conflict = await flows2.loadResults();
-  assert.equal(conflict.ok, false);
-  assert.equal(conflict.error.category, 'measure-conflict');
-  assert.match(conflict.error.message, /跨口径混加被拒绝/);
-  assert.equal(conflict.result, undefined);
-});
-
-test('写操作需显式确认并给出留痕提示（A11Y-11、F-D/F-E）', async () => {
-  const { flows } = rig();
-  const unconfirmed = await flows.performWrite('version.freeze', {});
-  assert.equal(unconfirmed.ok, false);
-  assert.equal(unconfirmed.needsConfirm, true);
-  const confirmed = await flows.performWrite('version.rollback', {}, { confirmed: true });
-  assert.equal(confirmed.ok, true);
-  assert.equal(confirmed.auditHint, true);
-  assert.match(confirmed.notice, /留痕/);
-});
-
-test('导出与页面取数同一组参数，随附四要素（FHB-6、RESP-8、VU-6）', async () => {
-  const { session, flows } = rig();
-  session.set({ measureType: 'retail', level: '品牌', period: 6, version: 'v-001', scenario: '情景 A' });
-  const exported = await flows.requestExport();
-  assert.deepEqual(exported.params, session.queryParams());
-  const loaded = await flows.loadResults();
-  assert.deepEqual(loaded.params, exported.params);
-  assert.ok('four_elements' in exported.data);
+  const report = await flows.loadReport();
+  assert.equal(report.ok, false);
+  assert.equal(report.report.empty, true);
+  assert.equal(report.error.category, 'unknown');
+  const forecast = await flows.loadForecast('structure-slot');
+  assert.equal(forecast.forecast, null);
 });
