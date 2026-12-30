@@ -218,42 +218,67 @@ export function normalizeMonthLabels(raw, count = FORECAST_MONTHS) {
 /** 单车 12 个月预测：逐月点预测与 P10–P90、区间不倒置、口径/版本/假设与预测/实际区分。 */
 export function normalizeForecastSeries(raw) {
   const obj = raw && typeof raw === 'object' ? raw : {};
-  const months = normalizeMonthLabels(obj.months ?? obj.month_labels ?? obj.labels, FORECAST_MONTHS);
+  const rawLabels = obj.months ?? obj.month_labels ?? obj.labels;
+  const providedLabels = Array.isArray(rawLabels) ? rawLabels
+    : Array.isArray(rawLabels?.months) ? rawLabels.months
+      : Array.isArray(rawLabels?.labels) ? rawLabels.labels : [];
+  const months = normalizeMonthLabels(rawLabels, FORECAST_MONTHS);
   const entries = Array.isArray(obj.points) ? obj.points
     : Array.isArray(obj.series) ? obj.series
       : Array.isArray(obj.items) ? obj.items : [];
   const measure = normalizeMeasureType(obj.measure_type ?? obj.measureType ?? obj.measure);
   const version = normalizeVersion(obj.version ?? obj.versions);
   const assumptions = textOrNull(obj.assumptions ?? obj.assumption);
+
+  /* 响应提供的月份数与重复标签显式记录：保留 12 个结构位置，但绝不静默丢弃多余响应。 */
+  const providedCount = providedLabels.length;
+  const extra = Math.max(0, providedCount - FORECAST_MONTHS);
+  const configuredLabels = providedLabels.map((candidate) => {
+    const rawLabel = typeof candidate === 'string' ? candidate
+      : (candidate && typeof candidate === 'object' ? (candidate.label ?? candidate.month ?? null) : null);
+    return textOrNull(rawLabel);
+  }).filter((label) => label !== null);
+  const duplicateMonths = Object.freeze([...new Set(configuredLabels.filter((label, index, all) => all.indexOf(label) !== index))]);
+
   const rows = months.map((month, index) => {
     const entry = entries[index] && typeof entries[index] === 'object' ? entries[index] : {};
     const interval = normalizeInterval(entry.interval ?? entry.quantiles ?? entry);
     const point = numericOrNull(entry.point ?? entry.p50 ?? entry.forecast ?? null);
     const ordered = !(interval.p10 !== null && interval.p90 !== null && interval.p10 > interval.p90);
+    /* 不预设 point === P50（O-10 待确认）；只检出「点预测落在 [p10,p90] 之外」这一呈现矛盾。 */
+    const withinInterval = !(point !== null && interval.p10 !== null && interval.p90 !== null &&
+      (point < interval.p10 || point > interval.p90));
     return {
       ...month,
       point,
       interval,
       ordered,
+      withinInterval,
       actual: numericOrNull(entry.actual ?? entry.actual_sales ?? null),
       kind: 'forecast',
-      configured: month.configured && point !== null && interval.present && ordered,
+      configured: month.configured && point !== null && interval.present && ordered && withinInterval,
     };
   });
-  const complete = rows.length === FORECAST_MONTHS && rows.every((r) => r.configured);
+  const rowsComplete = rows.length === FORECAST_MONTHS && rows.every((r) => r.configured);
   const missing = [];
   if (rows.some((r) => r.label.startsWith(MONTH_LABEL_UNFILLED))) missing.push('月份标签');
   if (rows.some((r) => r.point === null || !r.interval.present)) missing.push('逐月点预测与 P10–P90 区间');
   if (rows.some((r) => !r.ordered)) missing.push('区间上下限倒置');
+  if (rows.some((r) => !r.withinInterval)) missing.push('点预测越出 P10–P90 区间');
+  if (duplicateMonths.length) missing.push('月份标签重复');
+  if (extra > 0) missing.push(`月份标签多于 ${FORECAST_MONTHS} 个（响应提供 ${providedCount} 个）`);
   if (!measure.configured) missing.push('口径标识');
   if (!version.present) missing.push('版本标识');
+  const complete = rowsComplete && missing.length === 0;
   return {
     months: rows,
     measure, version, assumptions,
-    complete: complete && missing.length === 0,
+    complete,
     missing,
     inverted: rows.some((r) => !r.ordered),
-    display: complete && missing.length === 0 ? '12 个月预测结构齐备' : `预测结构不完整：${missing.join('、') || PLACEHOLDER}`,
+    pointWithinInterval: rows.every((r) => r.withinInterval),
+    providedCount, extra, duplicateMonths,
+    display: complete ? '12 个月预测结构齐备' : `预测结构不完整：${missing.join('、') || PLACEHOLDER}`,
   };
 }
 

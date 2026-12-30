@@ -25,11 +25,14 @@ export function accessibleTable({ id, caption, columns, rows }) {
  */
 export function chartWithEquivalent({
   id, title, summary, columns = [], rows = [],
-  measure = MEASURE_UNCONFIGURED, interval = { p10: null, p50: null, p90: null },
+  measure = MEASURE_UNCONFIGURED, interval = null, intervalText = null,
   version = VERSION_UNCONFIGURED, pattern = '月度趋势', kindText = '历史/实际期',
 } = {}) {
+  /* intervalText 由同一 rows 派生；未给 interval 表示「该图无区间系列」，
+   * 与「区间未回填」是两种语义，历史/实际期图表不呈现预测分位数。 */
+  const intervalSummary = intervalText ?? (interval ? formatInterval(interval, measure, version) : null);
   const caption = `${title} 等价数据表（口径：${measure}；版本：${version}；系列：${kindText}）`;
-  const summaryText = `${title} 文本摘要：${summary || '数据待契约回填'}。${formatInterval(interval, measure, version)}。系列：${kindText}；以文本标签、形状与图例区分，不以颜色为唯一编码。`;
+  const summaryText = `${title} 文本摘要：${summary || '数据待契约回填'}。${intervalSummary ? `${intervalSummary}。` : ''}系列：${kindText}；以文本标签、形状与图例区分，不以颜色为唯一编码。`;
   return h('figure', {
     class: 'chart-figure card', 'aria-label': title, 'data-pattern': pattern, 'data-series-kind': kindText,
   },
@@ -41,8 +44,10 @@ export function chartWithEquivalent({
       },
         `${show(row.label ?? title)}｜${kindText}｜${show(row.value)}` +
         (row.p10 !== undefined || row.p90 !== undefined
-          ? `｜P10–P90：${show(row.p10)} – ${show(row.p90)}` : '')))),
-    h('p', { class: 'hint' }, `图例：${kindText}（${pattern}，${rows[0]?.shape || '实线边框 + 文本标签'}）；口径：${measure}；版本：${version}；区间：${formatInterval(interval, measure, version)}`),
+          ? `｜P10–P90：${show(row.p10)} – ${show(row.p90)}` : '') +
+        `｜口径：${measure}｜版本：${version}`))),
+    h('p', { class: 'hint' }, `图例：${kindText}（${pattern}，${rows[0]?.shape || '实线边框 + 文本标签'}）；口径：${measure}；版本：${version}` +
+      (intervalSummary ? `；区间：${intervalSummary}` : '')),
     h('button', {
       type: 'button', class: 'chart-toggle', 'data-action': 'toggle-table',
       'aria-expanded': 'false', 'aria-controls': `${id}-table-wrap`, 'data-chart-id': id,

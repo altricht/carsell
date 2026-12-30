@@ -56,13 +56,12 @@ if (doc) {
     error: null,
     retryAction: null,
   };
+  let firstDraw = true;
 
   /* 数据性质由 describeSource() 判定：真实／演示样例／未配置三态可识别（FD-S-3）。 */
   const describe = () => client.describeSource();
-  session.set({
-    dataNature: describe().mode === 'demo-fixture' ? 'demo'
-      : describe().mode === 'contract' ? 'real' : 'unconfigured',
-  });
+  const natureOf = (mode) => mode === 'demo-fixture' ? 'demo' : mode === 'contract' ? 'real' : 'unconfigured';
+  session.set({ dataNature: natureOf(describe().mode) });
 
   /* ---------- 重绘前后的稳定焦点标识（FA11Y-02、FRESP-06） ---------- */
   function focusSelector(el) {
@@ -76,8 +75,12 @@ if (doc) {
   }
   function restoreFocus(selector) {
     if (!selector) return;
+    const focusable = (el) => el && !el.disabled && !el.hidden && typeof el.focus === 'function';
     const target = doc.querySelector?.(selector) || main.querySelector?.(selector) || nav.querySelector?.(selector);
-    if (target && !target.disabled && !target.hidden && typeof target.focus === 'function') target.focus();
+    if (focusable(target)) { target.focus(); return; }
+    /* 消失控件（重试/取消选择）后归还到稳定可聚焦地标，避免焦点落到 body（RF-05）。 */
+    if (focusable(main)) { main.focus(); return; }
+    if (focusable(navToggle)) navToggle.focus();
   }
 
   const navController = createNavController({ toggle: navToggle, nav, session, announce: say });
@@ -89,6 +92,8 @@ if (doc) {
       .filter((b) => b.getAttribute('aria-expanded') === 'true')
       .map((b) => b.getAttribute('data-chart-id'));
     const source = describe();
+    /* 运行期注入端点后来源标注与业务键 dataNature 由同一 describeSource() 派生（RF-12）。 */
+    session.set({ dataNature: natureOf(source.mode) });
     if (banner) {
       mount(banner, h('div', { class: 'source-content' },
         h('p', { class: 'source-label', 'data-source-mode': source.mode },
@@ -97,7 +102,8 @@ if (doc) {
           ? `${DEMO_BANNER}；演示/样例数据不得作为验收证据。`
           : '不直连数据底座存储，仅经已登记契约取数；未回填项以占位/禁用态呈现。')));
     }
-    mount(main, buildReport({ ...state, session, source }));
+    mount(main, buildReport({ ...state, session, source, initial: firstDraw }));
+    firstDraw = false;
     createTableToggle(main, say);
     for (const id of openTables) {
       const button = main.querySelector?.(`[data-chart-id="${id}"]`);
@@ -112,24 +118,35 @@ if (doc) {
     restoreFocus(focus);
   }
 
-  /** 统一结果承接：错误/未配置不产生半成品数值，并记录可重试动作。 */
+  /** 统一结果承接：错误/未配置不产生半成品数值；混合态显式说明；重试动作为描述符。 */
   function applyOutcomes(outcomes, label) {
-    const problem = outcomes.find((o) => o?.error) || outcomes.find((o) => !o?.ok);
+    const failures = outcomes.filter((o) => o?.error || !o?.ok);
+    const successes = outcomes.filter((o) => o?.ok && !o?.error);
+    const problem = failures.find((o) => o?.error) || failures[0];
+    const partialNote = failures.length && successes.length
+      ? `部分数据可用：${successes.length} 个语义角色已完成、${failures.length} 个未完成；未完成部分以占位/错误说明呈现，不产生半成品数值`
+      : null;
+    const withDetail = (status) => ({
+      ...status,
+      detail: [status.detail, partialNote].filter(Boolean).join('；') || null,
+    });
     if (problem?.error) {
       const status = errorStatus(problem.error);
-      state.status = { kind: status.kind, message: status.message, detail: status.detail, retryable: status.retryable };
-      state.retryAction = label;
+      state.status = withDetail({ kind: status.kind, message: status.message, detail: status.detail, retryable: status.retryable });
     } else if (problem) {
-      state.status = {
+      state.status = withDetail({
         kind: 'contract-unavailable',
         message: problem.notice || '当前操作未完成：仅可走查机制与占位态，不产生业务数值',
         retryable: true,
-      };
-      state.retryAction = label;
+      });
     } else {
-      state.status = { kind: 'success', message: '报告数据已更新：三件展示与预测结果各自同源同口径' };
-      state.retryAction = null;
+      state.status = { kind: 'success', message: '报告数据已更新：三件展示与预测结果各自同源同口径', detail: partialNote };
     }
+    state.retryAction = problem ? {
+      kind: label === 'forecast' ? 'forecast' : 'report',
+      includeMaster: label !== 'forecast',
+      carId: label === 'forecast' ? session.get().selectedCar : null,
+    } : null;
     state.error = null;
     say(state.status.message);
   }
@@ -137,6 +154,7 @@ if (doc) {
   /** 三件展示刷新；已选车型脱离新结果集时按同一规则清理 A-7，不残留旧数值。 */
   async function refresh({ includeMaster = false } = {}) {
     state.status = { kind: 'loading', message: '正在加载：筛选联动与预测呈现均以文本同步播报' };
+    state.error = null;
     draw();
     const outcomes = [];
     if (includeMaster) {
@@ -151,6 +169,11 @@ if (doc) {
     if (reconciled.cleared) {
       state.forecast = null;
       say('已选车型脱离当前筛选结果集：预测区已清理，不残留旧车型数值');
+    } else if (state.forecast && session.get().selectedCar) {
+      /* 筛选状态变化时按同一规则刷新预测，不残留上一筛选状态下的逐月数值（RF-11）。 */
+      const forecastResult = await flows.loadForecast(session.get().selectedCar);
+      state.forecast = forecastResult.forecast;
+      outcomes.push(forecastResult);
     }
     applyOutcomes(outcomes, 'report');
     draw();
@@ -170,11 +193,24 @@ if (doc) {
   }
 
   async function retry() {
-    const label = state.retryAction;
-    if (!label) { say('当前没有可重试的操作'); return; }
-    say(`正在重试：${label}`);
-    if (label === 'forecast') await selectCar(session.get().selectedCar);
-    else await refresh({ includeMaster: label === 'master' });
+    const action = state.retryAction;
+    if (!action) { say('当前没有可重试的操作'); return; }
+    say(`正在重试：${action.kind}`);
+    if (action.kind === 'forecast') {
+      const carId = session.get().selectedCar;
+      if (!carId) {
+        state.retryAction = null;
+        state.forecast = null;
+        state.status = { kind: 'info', message: '请重新在车型明细中选定 1 款车后再试；预测结果未生成，不残留旧数值' };
+        say(state.status.message);
+        draw();
+        return;
+      }
+      await selectCar(carId);
+      return;
+    }
+    /* report 类重试固定重新加载 master.query，恢复厂商独立维度（RF-04）。 */
+    await refresh({ includeMaster: action.includeMaster });
   }
 
   /** 统一事件委托：清除、单选、取消选择、重试；等价表格切换交给 createTableToggle。 */
@@ -222,10 +258,13 @@ if (doc) {
     session.set({ [key]: value });
     const after = session.get()[key];
     if (after !== value && before !== value) {
+      /* 字段级校验错误映射到对应控件（aria-invalid / aria-describedby / role=alert）。 */
+      state.error = { [key]: `${FILTER_LABELS[key]}取值未登记或被会话白名单拒绝，未写入猜测默认值；请重新选择` };
       say(`${FILTER_LABELS[key]}取值被会话白名单拒绝，未写入猜测默认值`);
       draw();
       return;
     }
+    state.error = null;
     say(`${FILTER_LABELS[key]}已切换；另一维度与已选车型按同一规则保持或清理`);
     await refresh();
   });

@@ -9,7 +9,7 @@ import { reportFilters } from '../ui/forms.js';
 import { chartWithEquivalent } from '../ui/charts.js';
 import { flowContainer, REDUCED_MOTION_NOTE } from '../ui/layout.js';
 import { statusPanel } from '../ui/status.js';
-import { fourElements, forecastNotes, FORECAST_NOT_TARGET } from '../ui/four-elements.js';
+import { forecastFourElements, forecastNotes, FORECAST_NOT_TARGET } from '../ui/four-elements.js';
 import { reportSection, panel } from './section.js';
 import {
   PLACEHOLDER, MEASURE_UNCONFIGURED, VERSION_UNCONFIGURED,
@@ -70,7 +70,7 @@ function trendSection(ctx) {
     id: 'report-trend-chart', title: '月度趋势（历史/实际期）', pattern: '月度趋势',
     kindText: '历史/实际期',
     summary: report.trend.note || '与当前筛选同源的历史/实际期月度趋势；预测期在下方 12 个月预测区以区间带单独承载',
-    columns, rows, measure, version, interval: report.result.interval,
+    columns, rows, measure, version,
   });
   return reportSection({
     id: 'report-trend', title: '月度趋势', status: ctx.status,
@@ -101,7 +101,7 @@ function carsSection(ctx) {
       : h('td', {}, h('span', { class: 'hint' }, '无法选择（车型标识未回填）'))));
   const table = h('div', { class: 'table-scroll' },
     h('table', { class: 'cars-table' },
-      h('caption', {}, `车型明细（口径：${measureLabel(report)}；版本：${versionDisplay(report)}）`),
+      h('caption', {}, `车型明细（口径：${measureLabel(report)}；版本：${versionDisplay(report)}${ctx.source?.mode === 'demo-fixture' ? '；演示/样例，非真实销量' : ''}）`),
       h('thead', {}, h('tr', {},
         h('th', { scope: 'col' }, '车型（1 款车）'),
         h('th', { scope: 'col' }, '车型分类'),
@@ -126,12 +126,12 @@ function carsSection(ctx) {
 
 /** A-7 单车 12 个月预测区：点预测 + P10–P90 + 12 个月月度明细 + 区间带。 */
 function forecastSection(ctx) {
-  const report = ctx.report;
   const selected = ctx.session.get().selectedCar;
   const forecast = ctx.forecast;
   const months = forecast?.months ?? normalizeMonthLabels([]);
-  const measure = measureLabel(report);
-  const version = versionDisplay(report);
+  /* A-7 的口径/版本/假设只取自 forecast，概览响应仅供 A-4/A-5/A-6（RF-01）。 */
+  const measure = forecast?.measure?.configured ? forecast.measure.label : MEASURE_UNCONFIGURED;
+  const version = forecast?.version?.present ? forecast.version.display : VERSION_UNCONFIGURED;
   const stateText = !selected ? '未选中车型：请在车型明细中选定 1 款车'
     : !forecast ? '预测数据未配置或未联调：占位/禁用态，不产生业务数值'
       : forecast.complete ? '预测结构齐备：12 个月逐月结果同源'
@@ -145,7 +145,7 @@ function forecastSection(ctx) {
     series: '预测期（非实际销量、非销售目标）',
     measure,
     version,
-    text: formatForecastRow({ ...month, interval: month.interval ?? { p10: null, p50: null, p90: null } }, report),
+    text: formatForecastRow({ ...month, interval: month.interval ?? { p10: null, p50: null, p90: null } }, forecast),
   }));
   const detail = h('div', { class: 'table-scroll' },
     h('table', { class: 'forecast-table' },
@@ -179,10 +179,12 @@ function forecastSection(ctx) {
       { key: 'series', label: '系列' },
       { key: 'measure', label: '口径' },
       { key: 'version', label: '版本' },
+      { key: 'text', label: '可读文本（含口径/版本）' },
     ],
     rows: detailRows.map((row) => ({ ...row, value: row.point, shape: '虚线区间带 + 文本标签' })),
     measure, version,
-    interval: { p10: null, p50: null, p90: null },
+    /* 摘要/图例与等价表、图形、月度明细消费同一 detailRows（RF-02）。 */
+    intervalText: `逐月区间（与等价表/图形/明细同源）：${detailRows.map((row) => row.text).join('；')}`,
   });
 
   return reportSection({
@@ -193,11 +195,11 @@ function forecastSection(ctx) {
         h('h3', {}, '预测状态'),
         h('p', { class: 'status-notice' }, stateText),
         h('p', { class: 'hint' }, `已选车型标识：${display(selected)}；${FORECAST_NOT_TARGET}`),
-        h('p', { class: 'hint' }, `区间说明：${formatInterval({ p10: null, p50: null, p90: null }, measure, version)}`),
+        h('p', { class: 'hint' }, `区间说明（首月示例，逐月值见明细与区间带）：${formatInterval(months[0]?.interval ?? { p10: null, p50: null, p90: null }, measure, version)}`),
         selected ? h('button', {
           type: 'button', 'data-action': 'clear-selection', 'aria-label': '取消已选车型并清理预测结果',
         }, '取消选择') : null),
-      fourElements(report.result),
+      forecastFourElements(forecast),
       panel('12 个月月度明细', [detail]),
       band,
     ],
@@ -224,7 +226,8 @@ function notesSection(ctx) {
 
 /** 单页报告唯一装配入口（无视图注册表、无 hash 路由）。 */
 export function buildReport(ctx) {
-  return h('div', { class: 'report', 'data-report-page': 'report' },
+  /* data-initial 只在首次装配出现，用于把入场渐入限定为一次性（RF-09、DL-6）。 */
+  return h('div', { class: 'report', 'data-report-page': 'report', 'data-initial': ctx.initial ? 'true' : null },
     statusPanel(ctx.status || { kind: 'info' }),
     filtersSection(ctx),
     metricsSection(ctx),

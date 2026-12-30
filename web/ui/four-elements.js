@@ -2,7 +2,7 @@
 
 import { h } from './dom.js';
 import {
-  PLACEHOLDER, FORECAST_NOT_TARGET, VERSION_UNCONFIGURED,
+  PLACEHOLDER, FORECAST_NOT_TARGET, VERSION_UNCONFIGURED, MEASURE_UNCONFIGURED,
   formatValue, formatInterval, normalizeResult,
 } from '../contract/normalize.js';
 
@@ -39,8 +39,33 @@ export function fourElements(resultLike = null) {
     h('dl', {}, items),
     result.complete ? null
       : h('p', { class: 'status-notice', role: 'note' },
-          `口径/版本未配置：缺少${result.missing.join('、')}，相关数值以「${PLACEHOLDER}」占位`),
+          `预测要素未齐备：缺少${result.missing.join('、')}，相关数值以「${PLACEHOLDER}」占位`),
   );
+}
+
+/**
+ * 预测区四要素入口：以「同一 forecast 归一化输出」为唯一语义源（RF-01）。
+ * 点预测/区间示例取该 12 个月序列的第 1 个月并显式标注，逐月值仍以月度明细与区间带为准；
+ * 不预设 point === P50（O-10 待确认），不补零、不臆造口径或版本。
+ */
+export function forecastFourElements(forecast = null) {
+  const first = forecast?.months?.[0] ?? null;
+  const measure = forecast?.measure ?? { configured: false, label: MEASURE_UNCONFIGURED };
+  const version = forecast?.version ?? { present: false, display: VERSION_UNCONFIGURED };
+  const resultLike = {
+    fourElements: {},
+    measure,
+    point: first?.point ?? null,
+    interval: first?.interval ?? { p10: null, p50: null, p90: null },
+    assumptions: forecast?.assumptions ?? null,
+    version,
+    complete: Boolean(forecast?.complete),
+    missing: forecast?.missing ?? ['口径标识', '点预测与 P10/P50/P90 区间', '假设说明', '版本标识'],
+  };
+  const section = fourElements(resultLike);
+  section.children.push(h('p', { class: 'hint', role: 'note' },
+    `四要素与 12 个月月度明细、区间带取自同一预测响应；点预测与区间示例为该序列第 1 个月（${first?.label ?? PLACEHOLDER}），逐月值见月度明细与区间带。`));
+  return section;
 }
 
 /**

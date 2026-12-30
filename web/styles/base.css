@@ -223,7 +223,9 @@ button[aria-pressed="true"] { border-width: 3px; text-decoration: underline; }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .report-section, .glass-nav { animation: report-fade-in var(--fade-duration) ease-out both; }
+  /* 入场弱渐入只作用于静态导航与首次装配的报告分区；后续重绘新建分区不重播。 */
+  .glass-nav { animation: report-fade-in var(--fade-duration) ease-out both; }
+  .report[data-initial="true"] .report-section { animation: report-fade-in var(--fade-duration) ease-out both; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
