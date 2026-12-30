@@ -1,0 +1,211 @@
+/* 自有样式：实现期临时默认值，不代表 Q10/Q11 的设计 token 已定值。 */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #5b5b60;
+  --line: #d9d9de;
+  --accent: #0a5ad6;
+  --accent-soft: #eaf1fd;
+  --history: #1d1d1f;
+  --forecast-line: #0a5ad6;
+  --space: 1.25rem;
+  --radius: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+  font-size: 1rem;
+}
+
+h1, h2, h3, p, ul, figure, dl { margin: 0; }
+
+h1 {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+
+h2 {
+  font-size: clamp(1.65rem, 3.6vw, 2.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 620;
+}
+
+h3 { font-size: 1.05rem; font-weight: 620; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem max(var(--space), 4vw);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { font-weight: 620; letter-spacing: 0.01em; }
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+}
+
+.site-header nav a {
+  display: inline-block;
+  padding: 0.35rem 0.15rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+main { display: block; }
+
+main > section, footer {
+  padding: clamp(2.5rem, 7vw, 6rem) max(var(--space), 4vw);
+  scroll-margin-top: 1rem;
+}
+
+main > section + section { border-top: 1px solid var(--line); }
+
+.hero { padding-top: clamp(3.5rem, 11vw, 9rem); padding-bottom: clamp(3.5rem, 11vw, 9rem); }
+.hero-lead { max-width: 42rem; margin-top: 1.25rem; font-size: clamp(1.1rem, 2vw, 1.45rem); color: var(--muted); }
+.hero-note { max-width: 46rem; margin-top: 2rem; padding: 0.85rem 1rem; border-left: 4px solid var(--accent); background: var(--accent-soft); font-size: 0.95rem; }
+.section-lead { max-width: 46rem; margin-top: 0.75rem; color: var(--muted); }
+.selected-line { margin-top: 0.75rem; font-size: 1.05rem; font-weight: 600; }
+.status { margin-top: 1rem; color: var(--muted); }
+.status:empty, .status[hidden] { display: none; }
+
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.85rem;
+  margin-top: 2rem;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.group-card, .model-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.group-card:hover, .model-card:hover { border-color: var(--accent); }
+.group-card[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.group-card .hint, .model-card .hint { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.9rem; }
+
+.group-panel { margin-top: 1.25rem; }
+.group-panel:empty { display: none; }
+.group-panel .panel-note { color: var(--muted); }
+
+.model-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.85rem; }
+.model-grid li { display: flex; }
+.model-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.marker { display: block; margin-top: 0.5rem; font-size: 0.9rem; font-weight: 600; }
+
+.primary-button {
+  margin-top: 1.75rem;
+  padding: 0.85rem 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 620;
+}
+.primary-button:disabled, .primary-button[aria-disabled="true"] { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.primary-button:hover:not(:disabled) { background: #0848a8; }
+
+.data-body { margin-top: 1.75rem; }
+.empty-state { padding: 1.5rem; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); background: var(--surface); }
+.notice { padding: 1rem 1.1rem; border-left: 4px solid var(--accent); background: var(--accent-soft); }
+.notice + .notice { margin-top: 0.75rem; }
+
+.meta-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.95rem;
+}
+.meta-list div { min-width: 0; }
+.meta-list dt { color: var(--muted); font-size: 0.85rem; }
+.meta-list dd { margin: 0; overflow-wrap: anywhere; }
+
+figure { margin-top: 1.75rem; }
+figcaption { font-weight: 620; margin-bottom: 0.75rem; }
+.chart { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.chart text { fill: var(--muted); font-size: 11px; }
+.chart .history-line { stroke: var(--history); stroke-width: 2.5; fill: none; }
+.chart .forecast-line { stroke: var(--forecast-line); stroke-width: 2.5; fill: none; stroke-dasharray: 7 5; }
+.chart .grid-line { stroke: var(--line); stroke-width: 1; }
+.chart .cutoff-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.chart .legend-label { fill: var(--ink); font-weight: 600; }
+.chart-note { margin-top: 0.6rem; color: var(--muted); font-size: 0.92rem; }
+
+.table-wrap { margin-top: 1.75rem; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 0.95rem; }
+caption { text-align: left; font-weight: 620; padding-bottom: 0.6rem; }
+th, td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+thead th { border-bottom: 2px solid var(--ink); }
+tbody tr:last-child td { border-bottom: 0; }
+.result-group { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.result-group > h3 { margin-bottom: 0.5rem; }
+.assumptions { list-style: none; padding: 0; margin-top: 0.75rem; }
+.assumptions li { padding: 0.4rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.assumptions li:last-child { border-bottom: 0; }
+
+footer { border-top: 1px solid var(--line); background: var(--surface); font-size: 0.92rem; color: var(--muted); }
+footer p + p { margin-top: 0.75rem; }
+.footer-title { font-size: 1.15rem; color: var(--ink); margin-bottom: 1rem; }
+footer strong { color: var(--ink); }
+
+@media (max-width: 40rem) {
+  .site-header { gap: 0.5rem; }
+  .site-header nav { gap: 0.25rem 0.9rem; }
+  .group-grid, .model-grid { grid-template-columns: 1fr; }
+  .meta-list { grid-template-columns: 1fr; }
+  th, td { padding: 0.45rem 0.35rem; font-size: 0.88rem; }
+  .primary-button { width: 100%; }
+  /* 图内文字处于 viewBox 用户坐标系：窄屏按最不利缩放放大字号，线宽不随 viewBox 变细。 */
+  .chart text { font-size: 26px; }
+  .chart .history-line, .chart .forecast-line,
+  .chart .grid-line, .chart .cutoff-line { vector-effect: non-scaling-stroke; }
+  .chart .history-line, .chart .forecast-line { stroke-width: 2.5px; }
+  .chart .grid-line, .chart .cutoff-line { stroke-width: 1px; }
+}
+
+/* 仅在系统未要求减弱动效时启用淡入；减弱动效下直接呈现最终状态。 */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .fade-in { animation: fade-in 0.45s ease-out both; }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}

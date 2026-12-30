@@ -1,0 +1,2581 @@
+{
+  "meta": {
+    "demo": true,
+    "data_version": "demo-fixture-v1",
+    "data_cutoff_month": "2026-11",
+    "measure_type": "retail",
+    "unit": "辆",
+    "time_range": {
+      "start": "2024-12",
+      "end": "2026-11"
+    },
+    "source": "示意夹具（非真实销量数据）：厂商名、车型名与数值均为占位示例，仅用于演示页面与只读校验链；待 Q6 关闭后由数据方提供正式离线数据集，并在构建期整份替换本文件。",
+    "updated_at": "2026-11-30",
+    "license_notice": "本站图形为项目自有的内联 SVG、样式为自有 CSS，未引入第三方图片、图标或字体；如后续引入外部素材须在此登记来源与许可。",
+    "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。"
+  },
+  "categories": [
+    {
+      "id": "passenger",
+      "name": "乘用车"
+    },
+    {
+      "id": "suv",
+      "name": "SUV"
+    },
+    {
+      "id": "mpv",
+      "name": "MPV"
+    },
+    {
+      "id": "coupe",
+      "name": "双门轿跑"
+    },
+    {
+      "id": "rv",
+      "name": "房车"
+    },
+    {
+      "id": "offroad",
+      "name": "越野车"
+    }
+  ],
+  "makers": [
+    {
+      "maker_id": "m1",
+      "name": "示意厂商 A"
+    },
+    {
+      "maker_id": "m2",
+      "name": "示意厂商 B"
+    },
+    {
+      "maker_id": "m3",
+      "name": "示意厂商 C"
+    },
+    {
+      "maker_id": "m4",
+      "name": "示意厂商 D"
+    }
+  ],
+  "models": [
+    {
+      "model_id": "model-01",
+      "name": "示意车型 01",
+      "maker_id": "m1",
+      "category": "passenger"
+    },
+    {
+      "model_id": "model-02",
+      "name": "示意车型 02",
+      "maker_id": "m2",
+      "category": "passenger"
+    },
+    {
+      "model_id": "model-03",
+      "name": "示意车型 03",
+      "maker_id": "m1",
+      "category": "suv"
+    },
+    {
+      "model_id": "model-04",
+      "name": "示意车型 04",
+      "maker_id": "m3",
+      "category": "suv"
+    },
+    {
+      "model_id": "model-05",
+      "name": "示意车型 05",
+      "maker_id": "m2",
+      "category": "mpv"
+    },
+    {
+      "model_id": "model-06",
+      "name": "示意车型 06",
+      "maker_id": "m4",
+      "category": "mpv"
+    },
+    {
+      "model_id": "model-07",
+      "name": "示意车型 07",
+      "maker_id": "m3",
+      "category": "coupe"
+    },
+    {
+      "model_id": "model-08",
+      "name": "示意车型 08",
+      "maker_id": "m1",
+      "category": "coupe"
+    },
+    {
+      "model_id": "model-09",
+      "name": "示意车型 09",
+      "maker_id": "m4",
+      "category": "rv"
+    },
+    {
+      "model_id": "model-10",
+      "name": "示意车型 10",
+      "maker_id": "m2",
+      "category": "rv"
+    },
+    {
+      "model_id": "model-11",
+      "name": "示意车型 11",
+      "maker_id": "m3",
+      "category": "offroad"
+    },
+    {
+      "model_id": "model-12",
+      "name": "示意车型 12",
+      "maker_id": "m4",
+      "category": "offroad"
+    }
+  ],
+  "sales": [
+    {
+      "model_id": "model-01",
+      "month": "2024-12",
+      "volume": 565,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-01",
+      "volume": 589,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-02",
+      "volume": 565,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-03",
+      "volume": 613,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-04",
+      "volume": 597,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-05",
+      "volume": 575,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-06",
+      "volume": 625,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-07",
+      "volume": 613,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-08",
+      "volume": 599,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-09",
+      "volume": 651,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-10",
+      "volume": 635,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-11",
+      "volume": 623,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2025-12",
+      "volume": 637,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-01",
+      "volume": 661,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-02",
+      "volume": 637,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-03",
+      "volume": 685,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-04",
+      "volume": 669,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-05",
+      "volume": 647,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-06",
+      "volume": 697,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-07",
+      "volume": 685,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-08",
+      "volume": 671,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-09",
+      "volume": 723,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-10",
+      "volume": 707,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-01",
+      "month": "2026-11",
+      "volume": 695,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2024-12",
+      "volume": 610,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-01",
+      "volume": 634,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-02",
+      "volume": 610,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-03",
+      "volume": 658,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-04",
+      "volume": 642,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-05",
+      "volume": 620,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-06",
+      "volume": 670,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-07",
+      "volume": 658,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-08",
+      "volume": 644,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-09",
+      "volume": 696,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-10",
+      "volume": 680,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-11",
+      "volume": 668,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2025-12",
+      "volume": 682,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-01",
+      "volume": 706,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-02",
+      "volume": 682,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-03",
+      "volume": 730,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-04",
+      "volume": 714,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-05",
+      "volume": 692,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-06",
+      "volume": 742,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-07",
+      "volume": 730,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-08",
+      "volume": 716,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-09",
+      "volume": 768,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-10",
+      "volume": 752,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-02",
+      "month": "2026-11",
+      "volume": 740,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2024-12",
+      "volume": 655,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-01",
+      "volume": 679,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-02",
+      "volume": 655,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-03",
+      "volume": 703,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-04",
+      "volume": 687,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-05",
+      "volume": 665,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-06",
+      "volume": 715,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-07",
+      "volume": 703,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-08",
+      "volume": 689,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-09",
+      "volume": 741,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-10",
+      "volume": 725,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-11",
+      "volume": 713,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2025-12",
+      "volume": 727,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-01",
+      "volume": 751,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-02",
+      "volume": 727,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-03",
+      "volume": 775,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-04",
+      "volume": 759,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-05",
+      "volume": 737,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-06",
+      "volume": 787,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-07",
+      "volume": 775,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-08",
+      "volume": 761,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-09",
+      "volume": 813,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-10",
+      "volume": 797,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-03",
+      "month": "2026-11",
+      "volume": 785,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2024-12",
+      "volume": 700,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-01",
+      "volume": 724,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-02",
+      "volume": 700,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-03",
+      "volume": 748,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-04",
+      "volume": 732,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-05",
+      "volume": 710,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-06",
+      "volume": 760,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-07",
+      "volume": 748,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-08",
+      "volume": 734,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-09",
+      "volume": 786,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-10",
+      "volume": 770,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-11",
+      "volume": 758,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2025-12",
+      "volume": 772,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-01",
+      "volume": 796,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-02",
+      "volume": 772,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-03",
+      "volume": 820,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-04",
+      "volume": 804,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-05",
+      "volume": 782,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-06",
+      "volume": 832,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-07",
+      "volume": 820,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-08",
+      "volume": 806,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-09",
+      "volume": 858,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-10",
+      "volume": 842,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-04",
+      "month": "2026-11",
+      "volume": 830,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2024-12",
+      "volume": 745,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-01",
+      "volume": 769,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-02",
+      "volume": 745,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-03",
+      "volume": 793,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-04",
+      "volume": 777,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-05",
+      "volume": 755,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-06",
+      "volume": 805,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-07",
+      "volume": 793,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-08",
+      "volume": 779,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-09",
+      "volume": 831,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-10",
+      "volume": 815,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-11",
+      "volume": 803,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2025-12",
+      "volume": 817,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-01",
+      "volume": 841,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-02",
+      "volume": 817,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-03",
+      "volume": 865,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-04",
+      "volume": 849,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-05",
+      "volume": 827,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-06",
+      "volume": 877,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-07",
+      "volume": 865,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-08",
+      "volume": 851,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-09",
+      "volume": 903,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-10",
+      "volume": 887,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-05",
+      "month": "2026-11",
+      "volume": 875,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2024-12",
+      "volume": 790,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-01",
+      "volume": 814,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-02",
+      "volume": 790,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-03",
+      "volume": 838,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-04",
+      "volume": 822,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-05",
+      "volume": 800,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-06",
+      "volume": 850,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-07",
+      "volume": 838,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-08",
+      "volume": 824,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-09",
+      "volume": 876,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-10",
+      "volume": 860,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-11",
+      "volume": 848,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2025-12",
+      "volume": 862,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-01",
+      "volume": 886,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-02",
+      "volume": 862,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-03",
+      "volume": 910,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-04",
+      "volume": 894,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-05",
+      "volume": 872,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-06",
+      "volume": 922,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-07",
+      "volume": 910,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-08",
+      "volume": 896,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-09",
+      "volume": 948,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-10",
+      "volume": 932,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-06",
+      "month": "2026-11",
+      "volume": 920,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2024-12",
+      "volume": 835,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-01",
+      "volume": 859,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-02",
+      "volume": 835,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-03",
+      "volume": 883,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-04",
+      "volume": 867,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-05",
+      "volume": 845,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-06",
+      "volume": 895,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-07",
+      "volume": 883,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-08",
+      "volume": 869,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-09",
+      "volume": 921,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-10",
+      "volume": 905,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-11",
+      "volume": 893,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2025-12",
+      "volume": 907,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-01",
+      "volume": 931,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-02",
+      "volume": 907,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-03",
+      "volume": 955,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-04",
+      "volume": 939,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-05",
+      "volume": 917,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-06",
+      "volume": 967,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-07",
+      "volume": 955,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-08",
+      "volume": 941,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-09",
+      "volume": 993,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-10",
+      "volume": 977,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-07",
+      "month": "2026-11",
+      "volume": 965,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2024-12",
+      "volume": 880,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-01",
+      "volume": 904,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-02",
+      "volume": 880,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-03",
+      "volume": 928,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-04",
+      "volume": 912,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-05",
+      "volume": 890,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-06",
+      "volume": 940,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-07",
+      "volume": 928,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-08",
+      "volume": 914,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-09",
+      "volume": 966,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-10",
+      "volume": 950,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-11",
+      "volume": 938,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2025-12",
+      "volume": 952,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-01",
+      "volume": 976,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-02",
+      "volume": 952,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-03",
+      "volume": 1000,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-04",
+      "volume": 984,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-05",
+      "volume": 962,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-06",
+      "volume": 1012,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-07",
+      "volume": 1000,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-08",
+      "volume": 986,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-09",
+      "volume": 1038,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-10",
+      "volume": 1022,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-08",
+      "month": "2026-11",
+      "volume": 1010,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2024-12",
+      "volume": 925,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-01",
+      "volume": 949,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-02",
+      "volume": 925,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-03",
+      "volume": 973,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-04",
+      "volume": 957,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-05",
+      "volume": 935,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-06",
+      "volume": 985,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-07",
+      "volume": 973,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-08",
+      "volume": 959,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-09",
+      "volume": 1011,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-10",
+      "volume": 995,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-11",
+      "volume": 983,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2025-12",
+      "volume": 997,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-01",
+      "volume": 1021,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-02",
+      "volume": 997,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-03",
+      "volume": 1045,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-04",
+      "volume": 1029,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-05",
+      "volume": 1007,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-06",
+      "volume": 1057,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-07",
+      "volume": 1045,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-08",
+      "volume": 1031,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-09",
+      "volume": 1083,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-10",
+      "volume": 1067,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-09",
+      "month": "2026-11",
+      "volume": 1055,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-10",
+      "month": "2026-09",
+      "volume": 1128,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-10",
+      "month": "2026-10",
+      "volume": 1112,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-10",
+      "month": "2026-11",
+      "volume": 1100,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2024-12",
+      "volume": 1015,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-01",
+      "volume": 1039,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-02",
+      "volume": 1015,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-03",
+      "volume": 1063,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-04",
+      "volume": 1047,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-05",
+      "volume": 1025,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-06",
+      "volume": 1075,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-07",
+      "volume": 1063,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-08",
+      "volume": 1049,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-09",
+      "volume": 1101,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-10",
+      "volume": 1085,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-11",
+      "volume": 1073,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2025-12",
+      "volume": 1087,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-01",
+      "volume": 1111,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-02",
+      "volume": 1087,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-03",
+      "volume": 1135,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-04",
+      "volume": 1119,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-05",
+      "volume": 1097,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-06",
+      "volume": 1147,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-07",
+      "volume": 1135,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-08",
+      "volume": 1121,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-09",
+      "volume": 1173,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-10",
+      "volume": 1157,
+      "measure_type": "retail",
+      "unit": "辆"
+    },
+    {
+      "model_id": "model-11",
+      "month": "2026-11",
+      "volume": 1145,
+      "measure_type": "retail",
+      "unit": "辆"
+    }
+  ],
+  "forecasts": {
+    "model-01": {
+      "status": "ready",
+      "rows": [
+        {
+          "month": "2026-12",
+          "point": 713,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-01",
+          "point": 737,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-02",
+          "point": 713,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-03",
+          "point": 761,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-04",
+          "point": 745,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-05",
+          "point": 723,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-06",
+          "point": 773,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-07",
+          "point": 761,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-08",
+          "point": 747,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-09",
+          "point": 799,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-10",
+          "point": 783,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-11",
+          "point": 771,
+          "unit": "辆",
+          "measure_type": "retail"
+        }
+      ],
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-02": {
+      "status": "ready",
+      "rows": [
+        {
+          "month": "2026-12",
+          "point": 758,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-01",
+          "point": 782,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-02",
+          "point": 758,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-03",
+          "point": 806,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-04",
+          "point": 790,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-05",
+          "point": 768,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-06",
+          "point": 818,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-07",
+          "point": 806,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-08",
+          "point": 792,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-09",
+          "point": 844,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-10",
+          "point": 828,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-11",
+          "point": 816,
+          "unit": "辆",
+          "measure_type": "retail"
+        }
+      ],
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-03": {
+      "status": "ready",
+      "rows": [
+        {
+          "month": "2026-12",
+          "point": 803,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-01",
+          "point": 827,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-02",
+          "point": 803,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-03",
+          "point": 851,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-04",
+          "point": 835,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-05",
+          "point": 813,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-06",
+          "point": 863,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-07",
+          "point": 851,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-08",
+          "point": 837,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-09",
+          "point": 889,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-10",
+          "point": 873,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-11",
+          "point": 861,
+          "unit": "辆",
+          "measure_type": "retail"
+        }
+      ],
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-04": {
+      "status": "ready",
+      "rows": [
+        {
+          "month": "2026-12",
+          "point": 848,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-01",
+          "point": 872,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-02",
+          "point": 848,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-03",
+          "point": 896,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-04",
+          "point": 880,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-05",
+          "point": 858,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-06",
+          "point": 908,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-07",
+          "point": 896,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-08",
+          "point": 882,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-09",
+          "point": 934,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-10",
+          "point": 918,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-11",
+          "point": 906,
+          "unit": "辆",
+          "measure_type": "retail"
+        }
+      ],
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-05": {
+      "status": "ready",
+      "rows": [
+        {
+          "month": "2026-12",
+          "point": 893,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-01",
+          "point": 917,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-02",
+          "point": 893,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-03",
+          "point": 941,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-04",
+          "point": 925,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-05",
+          "point": 903,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-06",
+          "point": 953,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-07",
+          "point": 941,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-08",
+          "point": 927,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-09",
+          "point": 979,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-10",
+          "point": 963,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-11",
+          "point": 951,
+          "unit": "辆",
+          "measure_type": "retail"
+        }
+      ],
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-06": {
+      "status": "ready",
+      "rows": [
+        {
+          "month": "2026-12",
+          "point": 938,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-01",
+          "point": 962,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-02",
+          "point": 938,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-03",
+          "point": 986,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-04",
+          "point": 970,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-05",
+          "point": 948,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-06",
+          "point": 998,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-07",
+          "point": 986,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-08",
+          "point": 972,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-09",
+          "point": 1024,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-10",
+          "point": 1008,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-11",
+          "point": 996,
+          "unit": "辆",
+          "measure_type": "retail"
+        }
+      ],
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-07": {
+      "status": "ready",
+      "rows": [
+        {
+          "month": "2026-12",
+          "point": 983,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-01",
+          "point": 1007,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-02",
+          "point": 983,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-03",
+          "point": 1031,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-04",
+          "point": 1015,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-05",
+          "point": 993,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-06",
+          "point": 1043,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-07",
+          "point": 1031,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-08",
+          "point": 1017,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-09",
+          "point": 1069,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-10",
+          "point": 1053,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-11",
+          "point": 1041,
+          "unit": "辆",
+          "measure_type": "retail"
+        }
+      ],
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-08": {
+      "status": "ready",
+      "rows": [
+        {
+          "month": "2026-12",
+          "point": 1028,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-01",
+          "point": 1052,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-02",
+          "point": 1028,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-03",
+          "point": 1076,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-04",
+          "point": 1060,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-05",
+          "point": 1038,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-06",
+          "point": 1088,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-07",
+          "point": 1076,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-08",
+          "point": 1062,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-09",
+          "point": 1114,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-10",
+          "point": 1098,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-11",
+          "point": 1086,
+          "unit": "辆",
+          "measure_type": "retail"
+        }
+      ],
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-09": {
+      "status": "ready",
+      "rows": [
+        {
+          "month": "2026-12",
+          "point": 1073,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-01",
+          "point": 1097,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-02",
+          "point": 1073,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-03",
+          "point": 1121,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-04",
+          "point": 1105,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-05",
+          "point": 1083,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-06",
+          "point": 1133,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-07",
+          "point": 1121,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-08",
+          "point": 1107,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-09",
+          "point": 1159,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-10",
+          "point": 1143,
+          "unit": "辆",
+          "measure_type": "retail"
+        },
+        {
+          "month": "2027-11",
+          "point": 1131,
+          "unit": "辆",
+          "measure_type": "retail"
+        }
+      ],
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-10": {
+      "status": "insufficient_data",
+      "reason": "历史序列过短，未满足最小历史长度要求（阈值待数据方确认）；未输出预测数值。",
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-11": {
+      "status": "validation_failed",
+      "reason": "离线结果记录未通过只读校验：结果口径与历史序列不一致（示意夹具情形）；未输出预测数值。",
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    },
+    "model-12": {
+      "status": "insufficient_data",
+      "reason": "该车无销量序列，无法组装预测输入；未输出预测数值。",
+      "method_assumptions": "演示用离线预生成结果：以同口径历史序列的移动水平与固定季节因子生成示意数值，不含随机性、未做模型训练或精度评估；正式结果须由数据方在 Q6/Q9 关闭后离线生成并整份替换本数据文件。",
+      "data_version": "demo-fixture-v1",
+      "generated_at": "2026-11-30"
+    }
+  }
+}

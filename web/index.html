@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>汽车销量报告</title>
+  <meta name="description" content="单一报告页：按车型分类与厂商浏览、查看历史月度销量，并为选中车型展示未来 12 个月的离线预测结果。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <span class="brand">汽车销量报告</span>
+    <nav aria-label="报告章节">
+      <a href="#report">报告</a>
+      <a href="#categories">车型</a>
+      <a href="#makers">厂商</a>
+      <a href="#sales">销量</a>
+      <a href="#forecast">预测</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- B1 Hero -->
+    <section id="report" class="hero fade-in" aria-labelledby="hero-title">
+      <h1 id="hero-title">汽车销量报告</h1>
+      <p class="hero-lead">看分类，看厂商，看历史销量。选中一款车，再查看未来 12 个月的预测。</p>
+      <p class="hero-note" id="data-note" role="status">数据说明加载中。</p>
+    </section>
+
+    <!-- B2 车型分类 -->
+    <section id="categories" class="fade-in" aria-labelledby="cat-title">
+      <h2 id="cat-title">车型分类</h2>
+      <p class="section-lead">六个固定分类。点选一个分类，车型卡片就地展开；同一时刻只展开一组。</p>
+      <div id="category-groups" class="group-grid"></div>
+      <div id="category-panel" class="group-panel" role="region" aria-label="车型分类展开区"></div>
+      <p class="status" id="category-status" role="status"></p>
+    </section>
+
+    <!-- B3 厂商分类 -->
+    <section id="makers" class="fade-in" aria-labelledby="maker-title">
+      <h2 id="maker-title">厂商分类</h2>
+      <p class="section-lead">厂商与车型清单来自随站点提供的静态数据。点选厂商，就地展开该厂商的车型。</p>
+      <div id="maker-groups" class="group-grid"></div>
+      <div id="maker-panel" class="group-panel" role="region" aria-label="厂商分类展开区"></div>
+      <p class="status" id="maker-status" role="status"></p>
+    </section>
+
+    <!-- B4 销量数据 -->
+    <section id="sales" class="fade-in" aria-labelledby="sales-title">
+      <h2 id="sales-title">销量数据</h2>
+      <p class="selected-line" id="sales-selected">当前选中：尚未选择</p>
+      <div id="sales-body" class="data-body"></div>
+      <p class="status" id="sales-status" role="status"></p>
+    </section>
+
+    <!-- B5 预测 -->
+    <section id="forecast" class="fade-in" aria-labelledby="forecast-title">
+      <h2 id="forecast-title">预测</h2>
+      <p class="selected-line" id="forecast-selected">当前选中：尚未选择</p>
+      <button id="forecast-button" class="primary-button" type="button" disabled>预测未来 12 个月</button>
+      <p class="status" id="forecast-status" role="status" aria-live="polite"></p>
+      <div id="forecast-body" class="data-body"></div>
+    </section>
+  </main>
+
+  <!-- B6 页脚 -->
+  <footer class="fade-in" aria-labelledby="footer-title">
+    <h2 id="footer-title" class="footer-title">来源与声明</h2>
+    <p id="footer-meta">数据来源、口径、版本与素材许可说明随静态数据加载。</p>
+    <p>预测 ≠ 目标：预测结果不是已发生销量，也不作为销量承诺或考核目标。本站为静态快照，不宣称实时。</p>
+    <p>素材留痕：本站图形为项目自有的内联 SVG，样式为自有 CSS；未引入第三方图片、图标或字体。后续如引入外部素材，须在此登记来源与许可。</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
