@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汽车销量报告</title>
+<meta name="description" content="单页汽车销量报告：按车型分类与汽车厂商浏览销量，选中 1 款车查看未来 12 个月销量预测。">
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <h1 class="site-name">报告</h1>
+  <nav class="site-nav" aria-label="页内导航">
+    <ul>
+      <li><a href="#hero">报告</a></li>
+      <li><a href="#sales">销量</a></li>
+      <li><a href="#forecast">预测</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section id="hero" class="section" aria-labelledby="hero-title" tabindex="-1">
+    <div class="section-head">
+      <h2 id="hero-title" class="display-title">汽车销量报告</h2>
+      <p class="section-sub">一页看懂车型表现，选中一款车，看未来 12 个月。</p>
+    </div>
+    <p id="sample-badge" class="sample-badge">样例数据 · 非真实市场统计</p>
+    <figure class="chart-figure" role="img" aria-label="当前数据的月度销量走势抽象主视觉" aria-describedby="hero-table">
+      <svg id="hero-chart" class="chart" viewBox="0 0 960 340" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <figcaption id="hero-caption">数据驱动的抽象走势图，非车型照片或品牌素材。</figcaption>
+    </figure>
+    <p id="hero-hint" class="chart-hint">悬停数据点查看数值。</p>
+    <div class="sr-only">
+      <table id="hero-table"><caption>首屏抽象走势图的文字等价信息</caption></table>
+    </div>
+    <p id="hero-note" class="note"></p>
+  </section>
+
+  <section id="categories" class="section" aria-labelledby="categories-title" tabindex="-1">
+    <div class="section-head">
+      <h2 id="categories-title">车型分类</h2>
+      <p class="section-sub">六类并列浏览，切换后销量与候选车型同步更新。</p>
+    </div>
+    <div id="category-switch" class="switch-group" role="group" aria-label="车型分类切换"></div>
+    <p id="category-summary" class="note"></p>
+  </section>
+
+  <section id="makers" class="section" aria-labelledby="makers-title" tabindex="-1">
+    <div class="section-head">
+      <h2 id="makers-title">汽车厂商</h2>
+      <p class="section-sub">厂商清单由数据给出，与车型分类取交集。</p>
+    </div>
+    <div id="maker-scroll" class="switch-scroll">
+      <div id="maker-switch" class="switch-group" role="group" aria-label="汽车厂商分类切换"></div>
+    </div>
+    <p id="maker-summary" class="note"></p>
+  </section>
+
+  <section id="sales" class="section" aria-labelledby="sales-title" tabindex="-1">
+    <div class="section-head">
+      <h2 id="sales-title">销量数据</h2>
+      <p class="section-sub">当前范围的月度销量，仅在单一口径内汇总。</p>
+    </div>
+    <p id="sales-scope" class="note"></p>
+    <dl id="sales-key" class="key-figures"></dl>
+    <div id="sales-content">
+      <figure class="chart-figure" role="img" aria-label="当前范围的月度销量图表" aria-describedby="sales-table">
+        <svg id="sales-chart" class="chart" viewBox="0 0 960 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        <figcaption id="sales-caption">月度销量走势；缺失月份不连线、不以 0 填充。</figcaption>
+      </figure>
+      <p id="sales-hint" class="chart-hint">悬停数据点查看数值。</p>
+      <div class="sr-only">
+        <table id="sales-table"><caption>销量图表等价表格：月份、销量、缺失状态、口径与单位</caption></table>
+      </div>
+    </div>
+    <div id="sales-empty" class="state-block" hidden></div>
+  </section>
+
+  <section id="forecast" class="section" aria-labelledby="forecast-title" tabindex="-1">
+    <div class="section-head">
+      <h2 id="forecast-title">未来 12 个月销量预测</h2>
+      <p class="section-sub">选 1 款车，就地查看 12 个月月度预测。</p>
+    </div>
+    <div id="model-picker-wrap">
+      <p id="model-picker-label" class="picker-label">候选车型（单选）</p>
+      <div id="model-picker" class="model-picker" role="radiogroup" aria-labelledby="model-picker-label"></div>
+    </div>
+    <div id="forecast-status" class="state-block" role="status" aria-live="polite"></div>
+    <div id="forecast-body" hidden>
+      <figure class="chart-figure" role="img" aria-label="所选车型历史销量与未来 12 个月预测衔接图" aria-describedby="forecast-table">
+        <svg id="forecast-chart" class="chart" viewBox="0 0 960 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        <figcaption id="forecast-caption">历史与预测在同一坐标系衔接；实线为已发生历史，虚线为未来预测。</figcaption>
+      </figure>
+      <ul class="legend" aria-label="图表图例">
+        <li><span class="legend-mark legend-mark--history" aria-hidden="true"></span>实线 · 历史（已发生）</li>
+        <li><span class="legend-mark legend-mark--forecast" aria-hidden="true"></span>虚线 · 预测（未来 12 个月）</li>
+      </ul>
+      <p id="forecast-hint" class="chart-hint">悬停数据点查看数值。</p>
+      <div class="sr-only">
+        <table id="forecast-table"><caption>预测衔接图等价表格：类型、月份、销量、缺失状态、口径与单位</caption></table>
+      </div>
+      <dl id="forecast-key" class="key-figures"></dl>
+      <dl id="forecast-trace" class="trace-block"></dl>
+      <p class="disclaimer">预测 ≠ 目标。预测基于历史数据与假设，不构成经营承诺；本页不提供精度结论。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>数据来源：<span id="footer-source">由数据契约给出</span></p>
+  <p>口径与单位：<span id="footer-measure">由数据契约给出</span> · 辆</p>
+  <p>数据版本：<span id="footer-version">由数据契约给出</span></p>
+  <p>预测 ≠ 目标；本页为只读报告，不采集个人信息，不使用第三方品牌资产。</p>
+</footer>
+</body>
+</html>
