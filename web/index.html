@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>汽车销量预测系统 · 报告</title>
+  <link rel="stylesheet" href="./styles/base.css">
+</head>
+<body>
+  <a class="skip-link" href="#app-main">跳到主要内容</a>
+  <!-- A-1 毛玻璃导航层：唯一 nav 地标，标识唯一主页面「报告」，只承载页内定位锚点 -->
+  <header class="app-header">
+    <div class="glass-nav">
+      <div class="brand-block">
+        <p class="eyebrow">汽车销量预测系统</p>
+        <h1>报告</h1>
+        <p class="app-subtitle">单页报告：车型分类 × 厂商分类 → 销量数据展示 → 单车未来 12 个月销量预测</p>
+      </div>
+      <button type="button" id="nav-toggle" aria-controls="app-nav" aria-expanded="true">折叠页内定位</button>
+      <nav id="app-nav" class="app-nav" aria-label="报告页内定位" data-folded="false"></nav>
+    </div>
+  </header>
+  <!-- A-2 数据性质/来源标注区：常驻可读，不参与可隐藏区 -->
+  <div id="source-banner" class="source-banner" role="note"></div>
+  <div id="status-live" class="status-live" role="status" aria-live="polite" aria-atomic="true"></div>
+  <main id="app-main" class="app-main" tabindex="-1"></main>
+  <footer class="app-footer">
+    <p>预测 ≠ 目标：预测值不是已发生的历史销量，也不是销售目标；未回填项以占位/禁用态呈现。</p>
+    <noscript><p>本报告需要启用 JavaScript 才能按已登记契约取数与呈现筛选联动。</p></noscript>
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

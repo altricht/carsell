@@ -1,0 +1,239 @@
+/* 单页「报告」样式（DL-1~DL-6 / FA11Y / FRESP 的结构性落点）。
+ *
+ * 说明：本文件中的相对尺度（留白、标题比例、圆角、模糊、渐入节奏）只是呈现层的
+ * 结构性 CSS 比例，不是第 7 节「待调研确认」的字号/字重/圆角/模糊半径/动效时长等
+ * 「已核实参数」，也不构成任何无障碍等级、对比度或达标判定。
+ * 不声明设备断点（FO-2 待确认）：布局用 flex-wrap + repeat(auto-fit) 由内容驱动；
+ * 保留 :focus-visible、prefers-reduced-motion 与 forced-colors 横切机制。
+ */
+
+:root {
+  color-scheme: light;
+  --ink: #1d1d1f;
+  --ink-soft: #51545a;
+  --paper: #ffffff;
+  --paper-soft: #f5f5f7;
+  --edge: #c7c7cc;
+  --accent: #064c8c;
+  --notice: #7a4b00;
+  --error: #8b1a1a;
+  --band: #e8eef7;
+  /* 呈现层相对尺度：非已核实设计参数 */
+  --space-section: clamp(2rem, 7vw, 7rem);
+  --space-card: clamp(1rem, 3vw, 2.5rem);
+  --radius-card: 1.25rem;
+  --glass-blur: blur(1rem);
+  --fade-duration: 500ms;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+    "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  font-weight: lighter;
+  line-height: 1.65;
+}
+
+/* DL-2 大标题 / DL-3 细字重：相对尺度 + 字重语义，不声明字号/字重数值参数 */
+h1, h2, h3 { font-weight: lighter; letter-spacing: -.02em; line-height: 1.2; }
+h1 { font-size: clamp(2.5rem, 9vw, 6rem); margin: 0; }
+h2 { font-size: clamp(1.7rem, 4vw, 3rem); margin: 0 0 .5rem; }
+h3 { font-size: clamp(1.05rem, 2vw, 1.5rem); margin: 0 0 .5rem; }
+p { margin: .35rem 0; }
+
+/* 可辨识性：细字重不牺牲控件/标签/焦点可辨识（FA11Y-09） */
+label, th, dt, button, .status-notice, .error-text, .metric-value { font-weight: bolder; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -10rem;
+  padding: .5rem .9rem;
+  background: var(--paper);
+  border: 2px solid var(--edge);
+  border-radius: .5rem;
+  z-index: 20;
+}
+.skip-link:focus { inset-block-start: .5rem; }
+
+/* DL-1 大留白 / DL-4 毛玻璃导航（A-1）；半透明层不遮挡文字与焦点 */
+.app-header { padding: 0 clamp(.75rem, 4vw, 3rem); }
+.glass-nav {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  padding: clamp(.75rem, 2vw, 1.5rem) clamp(.75rem, 3vw, 2rem);
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--edge);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  z-index: 10;
+}
+.brand-block { flex: 1 1 min(100%, 32ch); }
+.eyebrow { color: var(--ink-soft); text-transform: uppercase; letter-spacing: .18em; }
+.app-subtitle { color: var(--ink-soft); max-inline-size: 70ch; }
+.app-nav { display: flex; flex-wrap: wrap; gap: .4rem; }
+.nav-list { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.app-nav a {
+  display: inline-block;
+  padding: .4rem .85rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  color: var(--accent);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+}
+.app-nav a:hover, .app-nav a:focus-visible { text-decoration: underline; border-width: 2px; }
+.app-nav[data-folded="true"] .nav-list { gap: .2rem; }
+.app-nav[data-folded="true"] a { padding-block: .2rem; }
+/* 折叠只改呈现：锚点与可访问名称全部保留，不隐藏内容 */
+
+/* A-2 数据性质/来源标注与统一播报区：常驻可读，不参与可隐藏区 */
+.source-banner {
+  padding: clamp(.6rem, 2vw, 1.2rem) clamp(.75rem, 4vw, 3rem);
+  background: var(--paper-soft);
+  border-block-end: 1px dashed var(--edge);
+}
+.source-label { font-weight: bolder; }
+.status-live { padding: 0 clamp(.75rem, 4vw, 3rem); min-block-size: 1.5rem; }
+
+.app-main {
+  padding: var(--space-section) clamp(.75rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+  max-inline-size: 140ch;
+  margin-inline: auto;
+}
+.report { display: flex; flex-direction: column; gap: var(--space-section); }
+.report-section { scroll-margin-block-start: 8rem; }
+.section-lead { color: var(--ink-soft); max-inline-size: 80ch; }
+
+/* DL-5 圆角卡片；标题/表格/列表语义并存（A-4~A-8） */
+.card, .status-panel, .four-elements, .chart-figure, .metric-card, .forecast-notes {
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  padding: var(--space-card);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.metric-value { font-size: clamp(1.6rem, 4vw, 2.75rem); margin: .4rem 0; }
+.empty-state { color: var(--notice); }
+
+/* 内容驱动的流动布局；窄视口自然纵向重排，不引入设备断点（FRESP-01/03） */
+.grid-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24ch), 1fr));
+  gap: 1rem;
+}
+.row-flow, .report-filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: stretch; }
+.filter-card { flex: 1 1 min(100%, 30ch); }
+.report-filters .field { min-inline-size: min(100%, 22ch); }
+
+/* 四要素与常驻说明 */
+.four-elements { border-inline-start: 6px solid var(--accent); }
+.four-elements dl, .forecast-notes dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28ch), 1fr));
+  gap: .5rem 1rem;
+  margin: .5rem 0;
+}
+.four-elements dd, .forecast-notes dd { margin: 0; }
+.notice-forecast-not-target { text-decoration: underline; }
+.measure-badge { border: 2px solid var(--edge); padding: .1rem .45rem; border-radius: .5rem; }
+
+.placeholder, [data-fill-status="unfilled"] { font-style: italic; }
+[disabled] { opacity: .75; cursor: not-allowed; }
+.hint { color: var(--ink-soft); }
+.error-text { color: var(--error); }
+.status-notice { color: var(--notice); }
+.status-panel { background: var(--paper-soft); }
+[data-source-mode="demo-fixture"] { text-decoration: underline dotted; }
+
+/* 表单：标签、说明、错误关联均有静态文本（FA11Y-03、FRESP-05） */
+.field { display: flex; flex-direction: column; gap: .3rem; }
+.field label { font-weight: bolder; }
+.field select, .field input {
+  font: inherit;
+  font-weight: normal;
+  padding: .55rem .75rem;
+  border: 1px solid var(--edge);
+  border-radius: .6rem;
+  background: var(--paper);
+  color: var(--ink);
+  max-inline-size: 100%;
+}
+.required-mark { font-weight: lighter; }
+
+/* 表格等价替代：可滚动区域之外始终有常驻文本摘要（FA11Y-05、FRESP-03/04） */
+.table-scroll { overflow-x: auto; }
+.table-scroll table { border-collapse: collapse; inline-size: 100%; }
+.table-scroll th, .table-scroll td {
+  border: 1px solid var(--edge);
+  padding: .55rem .7rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.table-scroll caption { text-align: start; font-weight: bolder; padding: .4rem 0; }
+.chart-visual { display: flex; flex-direction: column; gap: .35rem; }
+.chart-visual .bar {
+  background: var(--band);
+  border: 1px solid var(--edge);
+  border-radius: .5rem;
+  padding: .3rem .55rem;
+}
+.chart-visual .bar[data-shape="虚线区间带 + 文本标签"] { border-style: dashed; }
+.chart-summary { margin: .5rem 0; }
+.chart-toggle { margin: .6rem 0; }
+[data-selected="true"] { background: var(--band); }
+
+button {
+  font: inherit;
+  font-weight: bolder;
+  padding: .5rem .9rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+button:hover { text-decoration: underline; }
+button[aria-pressed="true"] { border-width: 3px; text-decoration: underline; }
+.clear-filter, .clear-selection { align-self: flex-start; }
+
+.app-footer {
+  padding: var(--space-card) clamp(.75rem, 4vw, 3rem);
+  border-block-start: 1px solid var(--edge);
+  background: var(--paper-soft);
+}
+
+/* DL-6 克制的渐入动效：仅入场弱渐入，不作为唯一信息编码、不遮挡内容 */
+@keyframes report-fade-in {
+  from { opacity: 0; transform: translateY(.75rem); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 入场弱渐入只作用于静态导航与首次装配的报告分区；后续重绘新建分区不重播。 */
+  .glass-nav { animation: report-fade-in var(--fade-duration) ease-out both; }
+  .report[data-initial="true"] .report-section { animation: report-fade-in var(--fade-duration) ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* 强制颜色模式下仍靠边框与文本承载语义（FA11Y-04/09） */
+@media (forced-colors: active) {
+  .card, .status-panel, .four-elements, .chart-figure, .glass-nav,
+  .app-nav a, button, .chart-visual .bar { border: 2px solid CanvasText; }
+  .glass-nav { backdrop-filter: none; background: Canvas; }
+}
